@@ -7,7 +7,7 @@ import { Ld, kirinti } from "@/components/Ld";
 import { Ozet } from "@/components/Ozet";
 import { ProgramTablosu, ozetSayilar } from "@/components/ProgramTablosu";
 import { DALLAR } from "@/lib/dus";
-import { pageMeta } from "@/lib/site";
+import { BASLIK_SINIRI, EK, pageMeta, sigdir } from "@/lib/site";
 import { IL_SAYFALARI } from "@/lib/veri";
 
 export const dynamicParams = false;
@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: { params: Promise<{ il: strin
   if (!i) return {};
   const o = ozetSayilar(i.programlar);
   return pageMeta(
-    `${i.ad} DUS kadroları ve en küçük puanlar – Diş Uzman Yolu`,
-    `${i.ad} ilindeki DUS uzmanlık öğrencisi programları: 2026/2'de ${o.acik} programda ${o.kont} kontenjan. Dallara göre kontenjanlar ve ÖSYM'nin açıkladığı en küçük puanlar.`,
+    sigdir(BASLIK_SINIRI, `${i.ad} DUS kadroları ve en küçük puanlar${EK}`, `${i.ad} DUS kadroları ve puanları${EK}`, `${i.ad} DUS kadroları${EK}`),
+    `${i.ad} ilinde DUS: 2026/2'de ${o.acik} programda ${o.kont} kontenjan. Dallara göre programlar ve ÖSYM'nin açıkladığı en küçük puanlar.`,
     `/il/${i.slug}/`,
   );
 }

@@ -7,7 +7,7 @@ import { SayfaBandi } from "@/components/Kabuk";
 import { Ld, kirinti } from "@/components/Ld";
 import { BARAJ, DALLAR, TERCIH_SINIRI, puanYaz } from "@/lib/dus";
 import { REHBER, REHBER_TARIHI, type RehberSlug } from "@/lib/rehber";
-import { SITE, pageMeta } from "@/lib/site";
+import { BASLIK_SINIRI, EK, SITE, pageMeta, sigdir } from "@/lib/site";
 import { PROGRAMLAR, belge } from "@/lib/veri";
 
 export const dynamicParams = false;
@@ -16,7 +16,7 @@ const bul = async (params: Promise<{ slug: string }>) => { const s = (await para
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const r = await bul(params);
-  return r ? pageMeta(`${r.baslik} – Diş Uzman Yolu`, r.aciklama, `/rehber/${r.slug}/`) : {};
+  return r ? pageMeta(sigdir(BASLIK_SINIRI, `${r.baslik}${EK}`, `${r.kisa}${EK}`, r.kisa), r.aciklama, `/rehber/${r.slug}/`) : {};
 }
 
 const KILAVUZ = belge("2026-2", "kilavuz")!;

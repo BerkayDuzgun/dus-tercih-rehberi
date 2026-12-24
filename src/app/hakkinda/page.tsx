@@ -8,7 +8,7 @@ const AD: Record<string, string> = { kilavuz: "Başvuru kılavuzu", tercih: "Ter
 
 export const metadata = pageMeta(
   "Hakkında – Diş Uzman Yolu",
-  "Diş Uzman Yolu'nun amacı, verilerini hangi ÖSYM belgelerinden aldığı, dönemleri nasıl eşleştirdiği, verileri nasıl doğruladığı ve bağımsızlığı.",
+  "Diş Uzman Yolu'nun amacı, kullandığı ÖSYM belgeleri, dönemleri nasıl eşleştirdiği, verileri nasıl doğruladığı ve bağımsızlığı.",
   "/hakkinda/",
 );
 

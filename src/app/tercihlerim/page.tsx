@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
   "DUS tercih listem – Diş Uzman Yolu",
-  `DUS için en fazla ${TERCIH_SINIRI} programlık tercih listenizi sıralayın, puanınızla karşılaştırın, yazdırın ve bağlantıyla paylaşın. Liste yalnız tarayıcınızda saklanır.`,
+  `En fazla ${TERCIH_SINIRI} programlık DUS tercih listenizi sıralayın, puanınızla karşılaştırın, yazdırın, bağlantıyla paylaşın. Liste yalnız tarayıcınızda kalır.`,
   "/tercihlerim/",
 );
 

@@ -7,7 +7,7 @@ import { Ld, kirinti } from "@/components/Ld";
 import { Ozet } from "@/components/Ozet";
 import { ProgramTablosu, ozetSayilar } from "@/components/ProgramTablosu";
 import { puanTuruDal } from "@/lib/dus";
-import { pageMeta } from "@/lib/site";
+import { BASLIK_SINIRI, EK, pageMeta, sigdir } from "@/lib/site";
 import { DAL_SAYFALARI } from "@/lib/veri";
 
 export const dynamicParams = false;
@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: { params: Promise<{ dal: stri
   if (!d) return {};
   const o = ozetSayilar(d.programlar);
   return pageMeta(
-    `${d.ad} DUS kadroları ve en küçük puanlar – Diş Uzman Yolu`,
-    `DUS ${d.ad} programları: 2026/2'de ${o.acik} programda ${o.kont} kontenjan. Üniversitelere göre kontenjanlar ve ÖSYM'nin açıkladığı en küçük puanlar.`,
+    sigdir(BASLIK_SINIRI, `${d.ad} DUS kadroları ve puanları${EK}`, `${d.ad} DUS kadroları${EK}`, `${d.ad} DUS kadroları`),
+    `DUS ${d.ad}: 2026/2'de ${o.acik} programda ${o.kont} kontenjan. Üniversitelere göre kontenjanlar ve ÖSYM'nin açıkladığı en küçük puanlar.`,
     `/dal/${d.slug}/`,
   );
 }
@@ -38,7 +38,7 @@ export default async function Sayfa({ params }: { params: Promise<{ dal: string 
       <div className="mx-auto max-w-4xl px-4 py-8">
         <Ozet o={o} />
         <p className="mt-4 text-[15px] text-soluk">
-          Aralık, 2026/2&apos;de en az bir adayın yerleştiği programların en küçük puanlarıdır. Tablo, en yeni kontenjan ve sonuç bilgisini gösterir;
+          Aralık, 2026/2&apos;de en az bir adayın yerleştiği genel kontenjanlı programların en küçük puanlarıdır (bakanlık ve yabancı uyruklu kontenjanlar hariç). Tablo, en yeni kontenjan ve sonuç bilgisini gösterir;
           program adına dokunarak dört dönemlik ayrıntıyı ve kaynak belgeleri görebilirsiniz. ★: eşit puanlı adaylar birlikte yerleştirildi.
         </p>
         <h2 className="mt-8 mb-3 text-xl font-extrabold">Programlar</h2>

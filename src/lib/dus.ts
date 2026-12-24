@@ -48,8 +48,10 @@ export function ilAdi(ham: string) {
 }
 
 /** Belgede kimi kurum adları büyük harfle yazılmış ("BAŞKENT ÜNİVERSİTESİ Diş …"): yalnız tamamı büyük sözcükler düzeltilir */
+const KUCUK_SOZ = new Set(["VE", "İLE"]);
+const sozcuk = (w: string) => (KUCUK_SOZ.has(w) ? kucuk(w) : w.charAt(0) + kucuk(w.slice(1)));
 export const kurumAdi = (s: string) =>
-  s.split(" ").map((w) => (w.length > 1 && /\p{Lu}/u.test(w) && w === w.toLocaleUpperCase("tr") ? w.charAt(0) + kucuk(w.slice(1)) : w)).join(" ");
+  s.split(" ").map((w) => (w.length > 1 && /\p{Lu}/u.test(w) && w === w.toLocaleUpperCase("tr") ? w.split("-").map(sozcuk).join("-") : w)).join(" ");
 /** Başlıklarda kısa ad: "… Diş Hekimliği Fakültesi" atılır */
 export const kisaKurum = (s: string) => s.replace(/ Diş Hekimliği Fakültesi/, "");
 
@@ -83,12 +85,14 @@ export type ProgramOzet = {
   g: (number | null)[];
 };
 
+/** Türkçe karşılaştırıcı bir kez kurulur (localeCompare her çağrıda yenisini kurar, yavaştır) */
+export const trSira = new Intl.Collator("tr").compare;
 /** Sıralama: en küçük puana göre (puanı olmayanlar sonda), eşitlikte kurum adı */
 export function sirala(liste: ProgramOzet[], tur: "taban-azalan" | "taban-artan" | "ad") {
   return liste.sort((a, b) => {
-    if (tur === "ad") return a.u.localeCompare(b.u, "tr") || a.d.localeCompare(b.d) || Number(a.y) - Number(b.y);
+    if (tur === "ad") return trSira(a.u, b.u) || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0) || Number(a.y) - Number(b.y);
     const x = a.r?.e ?? null, y = b.r?.e ?? null;
-    if (x == null || y == null) return x == null ? (y == null ? a.u.localeCompare(b.u, "tr") || a.s.localeCompare(b.s) : 1) : -1;
-    return (tur === "taban-azalan" ? y - x : x - y) || a.s.localeCompare(b.s);
+    if (x == null || y == null) return x == null ? (y == null ? trSira(a.u, b.u) || (a.s < b.s ? -1 : a.s > b.s ? 1 : 0) : 1) : -1;
+    return (tur === "taban-azalan" ? y - x : x - y) || (a.s < b.s ? -1 : a.s > b.s ? 1 : 0);
   });
 }

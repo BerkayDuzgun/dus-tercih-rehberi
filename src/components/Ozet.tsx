@@ -10,7 +10,7 @@ export function Ozet({ o, il }: { o: ReturnType<typeof ozetSayilar>; il?: number
     <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {kutu("2026/2'de kadro açılan program", o.acik)}
       {kutu("2026/2 toplam kontenjan", o.kont)}
-      {kutu("2026/2 en küçük puan aralığı", o.min == null ? "—" : `${puanYaz(o.min, 2)}–${puanYaz(o.max, 2)}`)}
+      {kutu("2026/2 en küçük puan aralığı (genel)", o.min == null ? "—" : `${puanYaz(o.min, 2)}–${puanYaz(o.max, 2)}`)}
       {il != null ? kutu("İl sayısı", il) : kutu("2026/2'de yerleşen olmayan", o.bos)}
     </dl>
   );

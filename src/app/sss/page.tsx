@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
   "Sık sorulan sorular – Diş Uzman Yolu",
-  "DUS'ta K ve T puanı, 45 barajı, 30 tercih, en küçük puanların anlamı, yıldızlı satırlar ve Diş Uzman Yolu'nun verileri hakkında sık sorulan sorular.",
+  "DUS'ta K ve T puanı, 45 barajı, 30 tercih, en küçük puanların ve yıldızlı satırların anlamı, sitenin verileri: sık sorulan sorular.",
   "/sss/",
 );
 

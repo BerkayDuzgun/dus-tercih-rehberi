@@ -45,7 +45,16 @@ export const MENU: { href: string; ad: string }[] = [
 // Kimlik ortadaki 630×630 karede: WhatsApp küçük önizlemesi görselin ortasını kare kırpar.
 // Görsel değişirse dosya adını değiştir (og-v2.png…): paylaşım önbellekleri eski adı uzun süre tutar.
 const OG = { url: `${SITE.url}/og-v1.png`, width: 1200, height: 630, type: "image/png", alt: "Diş Uzman Yolu: DUS kadro ve tercih rehberi" };
+/** Arama sonucunda kesilmesin: başlık ≤60, açıklama ≤155 karakter. Aşan sayfa derlemeyi durdurur. */
+export const BASLIK_SINIRI = 60, ACIKLAMA_SINIRI = 155;
+export const EK = " – Diş Uzman Yolu";
+/** Sınıra sığan ilk adayı verir (uzun adlar için kısa seçenekler sırayla denenir) */
+export function sigdir(sinir: number, ...adaylar: string[]) {
+  return adaylar.find((a) => a.length <= sinir) ?? adaylar[adaylar.length - 1]!;
+}
 export function pageMeta(title: string, description: string, path: string): Metadata {
+  if (title.length > BASLIK_SINIRI) throw new Error(`başlık ${title.length} karakter (${path}): ${title}`);
+  if (description.length > ACIKLAMA_SINIRI) throw new Error(`açıklama ${description.length} karakter (${path})`);
   const url = SITE.url + path;
   return {
     title, description, alternates: { canonical: url },

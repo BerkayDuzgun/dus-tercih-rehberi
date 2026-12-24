@@ -5,38 +5,24 @@ import { AdSlot } from "@/components/AdSlot";
 import { SayfaBandi } from "@/components/Kabuk";
 import { Ld, kirinti } from "@/components/Ld";
 import { ProgramIslem } from "@/components/ProgramIslem";
-import { DONEMLER, DONEM_AD, TUR_AD, dalBul, kisaKurum, puanTuruDal, puanYaz, slugla } from "@/lib/dus";
+import { DONEMLER, DONEM_AD, TUR_AD, dalBul, puanTuruDal, puanYaz, slugla } from "@/lib/dus";
+import { metaAciklama, metaBaslik, programAdi } from "@/lib/meta";
 import { pageMeta } from "@/lib/site";
-import { DAL_SAYFALARI, IL_SAYFALARI, PROGRAM, PROGRAMLAR, belge, ince, kontenjanSayi, sonSonuc, sonTablo, type Program } from "@/lib/veri";
+import { DAL_SAYFALARI, IL_SAYFALARI, PROGRAM, PROGRAMLAR, belge, ince, kontenjanSayi, sonSonuc } from "@/lib/veri";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
   return PROGRAMLAR.map((p) => ({ slug: p.slug }));
 }
 
-/** "Kurum: Dal" ve gerekirse kontenjan türü */
-export function programAdi(p: Program) {
-  const ek = [p.tur !== "uni" ? TUR_AD[p.tur] : "", p.yabanci ? "yabancı uyruklu" : ""].filter(Boolean).join(", ");
-  return `${p.kurum}, ${dalBul(p.dal)!.ad}${ek ? ` (${ek})` : ""}`;
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = PROGRAM.get((await params).slug);
   if (!p) return {};
-  const r = sonSonuc(p);
-  const k = sonTablo(p);
-  const ks = kontenjanSayi(p, k);
-  const m = pageMeta(
-    `${kisaKurum(p.kurum)} ${dalBul(p.dal)!.ad}${p.yabanci ? " (yabancı uyruklu)" : ""}${p.tur !== "uni" ? ` (${TUR_AD[p.tur]})` : ""} DUS en küçük puanı`,
-    `${programAdi(p)}: ${DONEM_AD[k.donem]} kontenjanı ${ks ?? "—"}${r ? `, ${DONEM_AD[r.donem]} en küçük puanı ${r.enKucuk == null ? "oluşmadı (yerleşen yok)" : puanYaz(r.enKucuk)}` : ""}. ÖSYM belgelerinden dört dönemlik kontenjan ve puan bilgisi.`,
-    `/program/${p.slug}/`,
-  );
+  const m = pageMeta(metaBaslik(p), metaAciklama(p), `/program/${p.slug}/`);
   return ince(p) ? { ...m, robots: { index: false, follow: true } } : m;
 }
 
 const bag = "font-semibold text-gul underline decoration-cizgi-koyu underline-offset-4 hover:decoration-gul";
-const th = "px-3 py-2 text-left text-[14px] font-bold text-soluk";
-const td = "px-3 py-2.5";
 
 export default async function Sayfa({ params }: { params: Promise<{ slug: string }> }) {
   const p = PROGRAM.get((await params).slug);
@@ -72,28 +58,28 @@ export default async function Sayfa({ params }: { params: Promise<{ slug: string
         <section aria-labelledby="puan-baslik" className="mt-10">
           <h2 id="puan-baslik" className="text-xl font-extrabold">Dönemlere göre en küçük ve en büyük puanlar</h2>
           <p className="mt-1 text-soluk">ÖSYM&apos;nin yerleştirme sonuçlarına ilişkin en küçük ve en büyük puan belgelerinden. Puanlar {tur} puanıdır.</p>
-          <div tabIndex={0} role="region" aria-label="Dönemlere göre puan tablosu (yana kaydırılabilir)" className="mt-4 overflow-x-auto rounded-2xl border border-cizgi bg-yuzey">
-            <table className="w-full min-w-[560px] text-[15px]">
+          <div tabIndex={0} role="region" aria-label="Dönemlere göre puan tablosu" className="mt-4 overflow-x-auto rounded-2xl border border-cizgi bg-yuzey">
+            <table className="tablo">
               <caption className="sr-only">{programAdi(p)}: dönemlere göre kontenjan, yerleşen ve puanlar</caption>
-              <thead className="border-b border-cizgi bg-marka-acik/50">
-                <tr><th scope="col" className={th}>Dönem</th><th scope="col" className={th}>Kontenjan</th><th scope="col" className={th}>Yerleşen</th><th scope="col" className={th}>Boş</th><th scope="col" className={th}>En küçük</th><th scope="col" className={th}>En büyük</th></tr>
+              <thead>
+                <tr><th scope="col">Dönem</th><th scope="col">Kontenjan</th><th scope="col">Yerleşen</th><th scope="col">Boş</th><th scope="col">En küçük</th><th scope="col">En büyük</th></tr>
               </thead>
               <tbody>
                 {DONEMLER.map((d) => {
                   const s = p.sonuclar[d];
                   return (
-                    <tr key={d} className="border-b border-cizgi last:border-0">
-                      <th scope="row" className={`${td} text-left font-bold`}>{DONEM_AD[d]}</th>
+                    <tr key={d}>
+                      <th scope="row">{DONEM_AD[d]}</th>
                       {s ? (
                         <>
-                          <td className={`${td} sayi`}>{s.kontenjan}</td>
-                          <td className={`${td} sayi`}>{s.yerlesen}{s.birlikte && <span aria-label=", birlikte yerleştirme"> ★</span>}</td>
-                          <td className={`${td} sayi`}>{s.bos}</td>
-                          <td className={`${td} sayi font-bold`}>{s.enKucuk == null ? <span className="font-normal text-soluk">— yerleşen yok</span> : puanYaz(s.enKucuk)}</td>
-                          <td className={`${td} sayi`}>{s.enBuyuk == null ? <span className="text-soluk">—</span> : puanYaz(s.enBuyuk)}</td>
+                          <td data-label="Kontenjan" className="sayi">{s.kontenjan}</td>
+                          <td data-label="Yerleşen" className="sayi">{s.yerlesen}{s.birlikte && <span aria-label=", birlikte yerleştirme"> ★</span>}</td>
+                          <td data-label="Boş" className="sayi">{s.bos}</td>
+                          <td data-label="En küçük" className="sayi font-bold">{s.enKucuk == null ? <span className="font-normal text-soluk">— yerleşen yok</span> : puanYaz(s.enKucuk)}</td>
+                          <td data-label="En büyük" className="sayi">{s.enBuyuk == null ? <span className="text-soluk">—</span> : puanYaz(s.enBuyuk)}</td>
                         </>
                       ) : (
-                        <td colSpan={5} className={`${td} text-soluk`}>
+                        <td colSpan={5} className="text-soluk">
                           {p.eslesmedi.includes(d) ? "Önceki dönemle eşleştirilemedi (aşağıdaki nota bakın)." : "Bu dönemin belgesinde bu program yok."}
                         </td>
                       )}
@@ -149,7 +135,7 @@ export default async function Sayfa({ params }: { params: Promise<{ slug: string
           <ul className="mt-3 space-y-1.5 text-[15px]">
             {kaynaklar.map(({ d, rol, b, sayfa }) => (
               <li key={`${d}-${rol}`}>
-                <a href={b.adres} className={bag} rel="noopener">{`ÖSYM ${DONEM_AD[d]} ${rol === "kontenjan" ? "kontenjan tablosu" : "en küçük ve en büyük puanlar"}`}</a>, sayfa {sayfa}
+                <a href={`${b.adres}#page=${sayfa}`} className={bag} rel="noopener">{`ÖSYM ${DONEM_AD[d]} ${rol === "kontenjan" ? "kontenjan tablosu" : "en küçük ve en büyük puanlar"}`}</a>, sayfa {sayfa}
               </li>
             ))}
           </ul>

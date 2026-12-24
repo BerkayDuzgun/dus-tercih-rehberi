@@ -66,6 +66,28 @@
   .metin a { @apply font-semibold text-gul underline decoration-cizgi-koyu underline-offset-4 hover:decoration-gul; }
   .metin dt { @apply mt-5 font-bold; }
   .metin dd { @apply mt-1; }
+  /* Dal ve il sayfalarının program tablosu: satır başına sınıf yazılmasın diye (büyük illerde HTML boyutu) */
+  .tablo { @apply w-full min-w-[600px] text-[15px]; }
+  .tablo thead { @apply border-b border-cizgi bg-marka-acik/50; }
+  .tablo th { @apply px-3 py-2 text-left text-[14px] font-bold text-soluk; }
+  .tablo td { @apply px-3 py-2.5 align-top; }
+  .tablo tbody th { @apply py-2.5 text-[15px] text-murekkep; }
+  .tablo tbody tr { @apply border-b border-cizgi last:border-0; }
+  .tablo a { @apply font-semibold text-gul underline decoration-cizgi-koyu underline-offset-4 hover:decoration-gul; }
+  .tablo small { @apply ml-1 font-sans text-[13px] text-soluk; }
+  .tablo .ek { @apply ml-0 block text-[14px]; }
+}
+/* Telefonda tablo satırı karta dönüşür: sütun adı hücrenin önüne yazılır, sağa kaydırma gerekmez */
+@media (max-width: 639.98px) {
+  .tablo { min-width: 0; }
+  .tablo thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tablo, .tablo tbody, .tablo tr, .tablo td, .tablo tbody th { display: block; }
+  .tablo tbody tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; padding: 0.75rem 1rem; }
+  .tablo tbody th, .tablo td:not([data-label]), .tablo td[colspan] { grid-column: 1 / -1; }
+  .tablo td, .tablo tbody th { padding: 0.125rem 0; }
+  .tablo tbody th { color: var(--color-murekkep); font-size: 16px; }
+  .tablo td[data-label]::before { content: attr(data-label) ": "; color: var(--color-soluk); font-family: var(--font-sans); font-size: 14px; }
+  .tablo td[data-label] small { margin-left: 0.25rem; }
 }
 
 /* Yazdırma: .yazdirma ekranda görünür, kâğıtta gizlenir */

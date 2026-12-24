@@ -36,6 +36,11 @@ function Satir({ p, i, n, puan, komsu }: { p: ProgramOzet; i: number; n: number;
     const a = l.indexOf(p.s), b = l.indexOf(diger);
     [l[a], l[b]] = [l[b]!, l[a]!];
     yaz("liste", l);
+    // Odak taşınan satırla gitsin; uca vardıysa öbür düğmeye
+    requestAnimationFrame(() => {
+      const hedef = document.getElementById(`tasi-${yon === -1 ? "y" : "a"}-${p.s}`) as HTMLButtonElement | null;
+      (hedef && !hedef.disabled ? hedef : document.getElementById(`tasi-${yon === -1 ? "a" : "y"}-${p.s}`))?.focus();
+    });
   };
   const dal = dalBul(p.d)!;
   return (
@@ -44,7 +49,7 @@ function Satir({ p, i, n, puan, komsu }: { p: ProgramOzet; i: number; n: number;
       <span className="sayi mt-0.5 w-7 shrink-0 text-lg font-bold text-gul">{i + 1}.</span>
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-bold text-soluk">{dal.ad} · {p.il}{p.t !== "uni" ? ` · ${TUR_AD[p.t]}` : ""}{p.y ? " · Yabancı uyruklu" : ""}</p>
-        <Link href={`/program/${p.s}/`} className="font-extrabold underline-offset-4 hover:text-gul hover:underline">{p.u}</Link>
+        <Link prefetch={false} href={`/program/${p.s}/`} className="font-extrabold underline-offset-4 hover:text-gul hover:underline">{p.u}</Link>
         <p className="mt-1 text-[15px]">
           En küçük puan {p.r ? `(${DONEM_AD[p.r.d]})` : ""}: <b className="sayi">{p.r ? (p.r.e == null ? "yerleşen yok" : puanYaz(p.r.e)) : "—"}</b>
           <span className="text-soluk"> · Kontenjan ({DONEM_AD[p.kd]}): <span className="sayi">{p.k ?? "—"}</span></span>
@@ -52,8 +57,8 @@ function Satir({ p, i, n, puan, komsu }: { p: ProgramOzet; i: number; n: number;
         <div className="mt-1.5"><YonRozeti puan={puanFor(p, puan)} taban={p.r?.e ?? null} /></div>
       </div>
       <div className="yazdirma flex shrink-0 flex-col gap-1 sm:flex-row sm:items-start">
-        <button type="button" onClick={() => tasi(-1)} disabled={i === 0} className="dugme px-0" aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={20} aria-hidden="true" /></button>
-        <button type="button" onClick={() => tasi(1)} disabled={i === n - 1} className="dugme px-0" aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={20} aria-hidden="true" /></button>
+        <button type="button" id={`tasi-y-${p.s}`} onClick={() => tasi(-1)} disabled={i === 0} className="dugme px-0" aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={20} aria-hidden="true" /></button>
+        <button type="button" id={`tasi-a-${p.s}`} onClick={() => tasi(1)} disabled={i === n - 1} className="dugme px-0" aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={20} aria-hidden="true" /></button>
         <button type="button" onClick={() => yaz("liste", liste.filter((x) => x !== p.s))} className="dugme px-0 text-gul" aria-label={`${i + 1}. tercihi listeden çıkar`}><Trash2 size={20} aria-hidden="true" /></button>
       </div>
     </li>
@@ -93,8 +98,10 @@ function GelenListe({ harita, mevcut }: { harita: Map<string, ProgramOzet> | nul
 }
 
 export function TercihListesi() {
-  const veri = useProgramlar();
   const liste = useListe();
+  const [paylasim, setPaylasim] = useState(false);
+  useEffect(() => setPaylasim(new URLSearchParams(location.search).has("l")), []);
+  const veri = useProgramlar(liste.length > 0 || paylasim);
   const puan = usePuan();
   const [kopya, setKopya] = useState("");
   const harita = useMemo(() => (Array.isArray(veri) ? new Map(veri.map((p) => [p.s, p])) : null), [veri]);
@@ -102,8 +109,10 @@ export function TercihListesi() {
   const kayip = harita ? liste.length - programlar.length : 0;
   const paylas = async () => {
     const url = paylasimAdresi(programlar.map((p) => p.s));
-    if (navigator.share) { try { await navigator.share({ title: "DUS tercih listem", url }); return; } catch { /* vazgeçildi */ } }
-    try { await navigator.clipboard.writeText(url); setKopya("Bağlantı kopyalandı."); } catch { setKopya(url); }
+    if (navigator.share) {
+      try { await navigator.share({ title: "DUS tercih listem", url }); setKopya(`Paylaşıldı. Bağlantı: ${url}`); return; } catch { /* vazgeçildi: kopyalamaya geç */ }
+    }
+    try { await navigator.clipboard.writeText(url); setKopya(`Bağlantı kopyalandı: ${url}`); } catch { setKopya(`Bağlantıyı kopyalayın: ${url}`); }
   };
   return (
     <div>

@@ -39,7 +39,7 @@ export function ProgramKarti({ p }: { p: ProgramOzet }) {
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5" style={{ background: dal.renk }} />
       <p className="text-[14px] font-bold text-soluk">{dal.ad} · {p.il}</p>
       <h3 className="mt-1 text-[17px] leading-snug font-extrabold">
-        <Link href={`/program/${p.s}/`} className="underline-offset-4 hover:text-gul hover:underline">{p.u}</Link>
+        <Link prefetch={false} href={`/program/${p.s}/`} className="underline-offset-4 hover:text-gul hover:underline">{p.u}</Link>
       </h3>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {p.t !== "uni" && <Rozet>{TUR_AD[p.t]}</Rozet>}

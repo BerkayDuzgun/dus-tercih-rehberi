@@ -10,8 +10,8 @@ import { duyur } from "@/components/Duyuru";
 
 /** En fazla 3 programı yan yana gösterir. Masaüstünde sütun, telefonda programlar alt alta kart olur. */
 export function Karsilastirma() {
-  const veri = useProgramlar();
   const kiyas = useKiyas();
+  const veri = useProgramlar(kiyas.length > 0);
   const liste = useListe();
   const puan = usePuan();
   const harita = useMemo(() => (Array.isArray(veri) ? new Map(veri.map((p) => [p.s, p])) : null), [veri]);
@@ -39,7 +39,12 @@ export function Karsilastirma() {
       const g = p.g[i];
       return g === 0 ? <span className="text-soluk">belgede yok</span> : g == null ? <span className="text-soluk">yerleşen yok</span> : <span className="sayi font-bold">{puanYaz(g)}</span>;
     }] as [string, (p: ProgramOzet) => React.ReactNode]),
-    ["Puanınıza göre", (p) => <YonRozeti puan={puanFor(p, puan)} taban={p.r?.e ?? null} />],
+    ["Puanınıza göre", (p) => {
+      const b = puanFor(p, puan);
+      if (b == null) return <span className="text-soluk">{puanTuruDal(p.d)} puanınızı ana sayfada girin</span>;
+      if (p.r?.e == null) return <span className="text-soluk">Son sonuçta yerleşen yok</span>;
+      return <YonRozeti puan={b} taban={p.r.e} />;
+    }],
     ["Özel koşul", (p) => (p.o ? "Var (program sayfasında)" : "Yok")],
   ];
 
@@ -106,8 +111,8 @@ export function Karsilastirma() {
         </table>
       </div>
       <p className="mt-3 text-[15px] text-soluk">
-        “Belgede yok”: program o dönemin en küçük/en büyük puan belgesinde yok ya da (Gülhane 2025) güvenle eşleştirilemedi. Yön göstergesi
-        en yeni sonuca göredir; tahmin değildir.
+        “Belgede yok”: program o dönemin en küçük/en büyük puan belgesinde yok ya da (Gülhane 2025) güvenle eşleştirilemedi. “Puanınıza göre”
+        satırı en yeni sonuçla karşılaştırır; tahmin değildir.
       </p>
       <button type="button" onClick={() => yaz("kiyas", [])} className="dugme-sade mt-4 text-gul">Karşılaştırmayı temizle</button>
     </div>

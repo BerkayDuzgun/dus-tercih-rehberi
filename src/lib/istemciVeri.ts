@@ -15,14 +15,16 @@ function yukle() {
   return bekleyen;
 }
 
-/** Bütün programların sade listesi. null: yükleniyor; "hata": okunamadı */
-export function useProgramlar(): ProgramOzet[] | null | "hata" {
+/** Bütün programların sade listesi. null: yükleniyor ya da henüz istenmedi; "hata": okunamadı.
+ *  gerekli=false iken indirilmez (ilk açılışta ana iş parçacığını meşgul etmesin diye; ör. boş tercih listesi). */
+export function useProgramlar(gerekli = true): ProgramOzet[] | null | "hata" {
   const [d, setD] = useState<ProgramOzet[] | null | "hata">(hazir);
   useEffect(() => {
-    if (hazir) return;
+    if (hazir) { setD(hazir); return; }
+    if (!gerekli) return;
     let iptal = false;
     yukle().then((x) => { if (!iptal) setD(x); }, () => { if (!iptal) setD("hata"); });
     return () => { iptal = true; };
-  }, []);
+  }, [gerekli]);
   return d;
 }

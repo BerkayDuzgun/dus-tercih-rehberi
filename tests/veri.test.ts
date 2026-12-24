@@ -30,3 +30,11 @@ test("il ve adres biçimi", () => {
   assert.equal(slugla("Çocuk Diş Hekimliği"), "cocuk-dis-hekimligi");
   assert.ok(IL_SAYFALARI.length > 20);
 });
+
+import { metaAciklama, metaBaslik } from "../src/lib/meta";
+test("program başlıkları ≤60 ve benzersiz, açıklamalar ≤155", () => {
+  const b = PROGRAMLAR.map(metaBaslik);
+  for (const [i, t] of b.entries()) assert.ok(t.length <= 60, `${t.length}: ${t}`);
+  assert.equal(new Set(b).size, b.length, "yinelenen başlık");
+  for (const p of PROGRAMLAR) { const d = metaAciklama(p); assert.ok(d.length <= 155, `${d.length}: ${d}`); }
+});

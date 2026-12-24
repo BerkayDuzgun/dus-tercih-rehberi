@@ -5,14 +5,14 @@ Yayın adresi: https://disuzmanyolu.com
 
 Mobil öncelikli, tamamen statik bir Next.js sitesidir (Next 16 App Router, statik dışa aktarım, React 19, Tailwind 4, TypeScript strict). Cloudflare Pages'te yayımlanır.
 
-## Durum: Faz 2 (arayüz)
+## Durum: Faz 3 (kalite)
 
 | Faz | İçerik | Durum |
 |---|---|---|
 | 0 | İskelet, ortak altyapı, kimlik, kabuk, yasal sayfalar, manifest ve simgeler, robots, 404, reklam yerleri | tamam |
 | 1 | Veri: ÖSYM belgelerinin ayrıştırılması, doğrulama, bağımsız ikinci okuma | tamam |
 | 2 | Arayüz: arama, ayrıntı, puan hesaplama, tercih listesi ve paylaşım, karşılaştırma, rehber | tamam |
-| 3 | Kalite: Lighthouse, axe, CLS, taşma, kullanıcı akışı | Faz 2 sonrası |
+| 3 | Kalite: Lighthouse, axe, CLS, taşma, kullanıcı akışı, Play görselleri | tamam |
 
 `src/lib/site.ts` içindeki `VERI_HAZIR` artık `true`: site dizinlenebilir. `false` yapılırsa bütün sayfalar `noindex` olur.
 
@@ -21,6 +21,9 @@ Mobil öncelikli, tamamen statik bir Next.js sitesidir (Next 16 App Router, stat
 - `/data/programlar.json`: istemci araçlarının okuduğu sade liste (`src/lib/dus.ts` `ProgramOzet`).
 - `/` arama + “Puanınızla hangi programlar?” (K/T dala göre: Oral Patoloji T), `/program/[slug]/`, `/dal/[dal]/` (≥3 program), `/il/[il]/` (≥3 program), `/tercihlerim/` (30, `?l=` paylaşım), `/karsilastir/` (3), `/rehber/` ve 4 yazı.
 - Hiçbir dönemde puanı olmayan program sayfası `noindex` ve site haritasında yok (`ince()`).
+- Başlık ≤60, açıklama ≤155 karakter: `pageMeta` aşan sayfada derlemeyi durdurur; program başlıkları `src/lib/meta.ts` ile adım adım kısaltılır (h1 tam ad).
+- Arama varsayılanı genel kontenjandır; süzgeçler adreste (`?dal=&il=&tur=&sira=&uygun=1`) tutulur. Tam liste (`/data/programlar.json`) ilk etkileşimde indirilir; tercih ve kıyas sayfaları yalnız liste doluysa indirir.
+- Telefonda `.tablo` satırları karta dönüşür (sütun adı `data-label`).
 - Yön: puan − en yeni en küçük puan; |fark| < 0,5 ise “sınırda, kesin değil” (`SINIR_PAYI`).
 
 ## Kurallar

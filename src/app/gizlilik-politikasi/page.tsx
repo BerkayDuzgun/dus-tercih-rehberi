@@ -4,7 +4,7 @@ import { REKLAM_ACIK, pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
   "Gizlilik politikası – Diş Uzman Yolu",
-  "Diş Uzman Yolu'nun tarayıcınızda sakladığı bilgiler, toplamadığı veriler, çerezsiz ziyaret istatistiği, reklam hizmetleri, Android uygulaması ve KVKK kapsamındaki haklarınız.",
+  "Diş Uzman Yolu tarayıcınızda neyi saklar, neyi toplamaz; çerezsiz istatistik, reklam hizmetleri, Android uygulaması ve KVKK kapsamındaki haklarınız.",
   "/gizlilik-politikasi/",
 );
 
