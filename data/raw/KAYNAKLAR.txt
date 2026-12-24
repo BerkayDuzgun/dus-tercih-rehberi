@@ -1,0 +1,11 @@
+dus2026_1_basvuru_kilavuzu.pdf <- https://dokuman.osym.gov.tr/pdfdokuman/2026/DUSDONEM-1/kilavuz_ds1d10032026.pdf
+dus2026_1_tercih_kilavuzu.pdf <- https://dokuman.osym.gov.tr/pdfdokuman/2026/DUSDONEM-1/TERCIH/tkilavuz_dus1d10062026.pdf
+dus2026_1_kontenjan.pdf <- https://dokuman.osym.gov.tr/pdfdokuman/2026/DUSDONEM-1/TERCIH/ktablosu_dus1d10062026.pdf
+dus2026_1_en_kucuk_buyuk.pdf <- https://dokuman.osym.gov.tr/pdfdokuman/2026/DUSDONEM-1/TERCIH/minmax22062026.pdf
+dus2026_2_basvuru_kilavuzu.pdf <- https://dokuman.osym.gov.tr/web/2026/11/2026-dus-2-donem-kilavuzu-bu-kilavuz-danistay-8dairesinin-26102026-tarihli-20265252-esas-sayili-yd-karari-geregi-guncellenmistir-c8r6gm-26161136.pdf
+dus2026_2_basvuru_kontenjan.pdf <- https://dokuman.osym.gov.tr/web/2026/10/kontenjanlar-tablosu-hd1fa1-30091541.pdf
+dus2026_2_tercih_kilavuzu.pdf <- https://dokuman.osym.gov.tr/web/2026/12/tercih-kilavuzu-o53yj2-09141628.pdf
+dus2026_2_kontenjan.pdf <- https://dokuman.osym.gov.tr/web/2026/12/2026-dus-2-donem-uzmanlik-ogrencisi-kontenjanlari-ehml42-09141628.pdf
+dus2026_2_en_kucuk_buyuk.pdf <- https://dokuman.osym.gov.tr/web/2026/12/2026-dus-2-donem-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-genelyabanci-uyruklu-s47uj0-24115153.pdf
+dus2025_1_en_kucuk_buyuk.pdf <- https://dokuman.osym.gov.tr/pdfdokuman/2025/DUSDONEM-1/TERCIH/minmax_ds1d04072025.pdf
+dus2025_2_en_kucuk_buyuk.pdf <- https://dokuman.osym.gov.tr/pdfdokuman/2025/DUSDONEM-2/TERCIH/dus2_minmax27112025.pdf
