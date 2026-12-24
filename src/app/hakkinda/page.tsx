@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { SayfaBandi } from "@/components/Kabuk";
+import { DONEM_AD, type Donem } from "@/lib/dus";
 import { pageMeta } from "@/lib/site";
+import { BELGELER, PROGRAMLAR, VERI_TARIHI } from "@/lib/veri";
+
+const AD: Record<string, string> = { kilavuz: "Başvuru kılavuzu", tercih: "Tercih kılavuzu", kontenjan: "Kontenjan tablosu", sonuc: "En küçük ve en büyük puanlar" };
 
 export const metadata = pageMeta(
   "Hakkında – Diş Uzman Yolu",
-  "Diş Uzman Yolu'nun amacı, verilerini hangi resmî belgelerden aldığı, verileri nasıl doğruladığı ve bağımsızlığı.",
+  "Diş Uzman Yolu'nun amacı, verilerini hangi ÖSYM belgelerinden aldığı, dönemleri nasıl eşleştirdiği, verileri nasıl doğruladığı ve bağımsızlığı.",
   "/hakkinda/",
 );
 
@@ -36,10 +40,24 @@ export default function Sayfa() {
           <li>Puan aralıkları, yinelenen kayıtlar ve Türkçe karakterler otomatik olarak denetlenir.</li>
         </ol>
 
+        <h2>Kullanılan belgeler</h2>
+        <ul>
+          {BELGELER.map((b) => (
+            <li key={b.dosya}><a href={b.adres ?? undefined} rel="noopener">{AD[b.rol]}, {DONEM_AD[b.donem as Donem]}</a></li>
+          ))}
+        </ul>
+        <h2>Dönemler nasıl eşleştiriliyor?</h2>
+        <p>
+          ÖSYM program kodlarını her dönem yeniden verir; aynı kod başka bir dönemde başka bir programı gösterebilir. Bu yüzden bir programın geçmiş
+          dönemleri kodla değil, üniversite, fakülte, dal ve kontenjan türüyle (genel, yabancı uyruklu, bakanlık) eşleştirilir. Sayfa adresleri de
+          koddan değil bu addan üretilir, böylece dönem değişince adres başka bir programa gitmez. Güvenle eşleştirilemeyen satırlar (2025 belgelerinde
+          kontenjan türü yazmayan Gülhane satırları) eşleştirilmez ve sayfada “önceki dönemle eşleştirilemedi” yazar.
+        </p>
         <h2>Şu anki durum</h2>
         <p data-testid="durum">
-          Site hazırlık aşamasındadır. Program arama, puan hesaplama, tercih listesi ve karşılaştırma araçları, ilgili ÖSYM belgeleri okunup
-          doğrulandıktan sonra açılacaktır.
+          Sitede 2025/1, 2025/2, 2026/1 ve 2026/2 dönemlerinin ÖSYM belgelerinden okunan {PROGRAMLAR.length} program var. Kontenjan ve özel koşullar
+          2026 dönemlerinin kontenjan tablolarından, en küçük ve en büyük puanlar dört dönemin sonuç belgelerinden alınmıştır. Veriler {VERI_TARIHI.split("-").reverse().join(".")} tarihinde
+          derlendi. 2027 kontenjanları ÖSYM tarafından henüz yayımlanmadı.
         </p>
 
         <h2>Bağımsızlık</h2>

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
   // iOS puanları ve kodları telefon numarası sanıp bağlantıya çevirmesin
   formatDetection: { telephone: false, address: false, email: false },
-  // Faz 0: veri doğrulanana kadar arama motorlarına kapalı (src/lib/site.ts VERI_HAZIR)
+  // VERI_HAZIR false iken arama motorlarına kapalı (src/lib/site.ts)
   ...(VERI_HAZIR ? {} : { robots: { index: false, follow: true } }),
   ...(REKLAM.istemci ? { other: { "google-adsense-account": REKLAM.istemci } } : {}),
 };

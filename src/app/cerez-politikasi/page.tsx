@@ -23,11 +23,11 @@ export default function Sayfa() {
         <p>Sitenin çalışması için gereken bilgiler tarayıcının yerel depolama alanında (localStorage) “dus:” önekiyle tutulur:</p>
         <ul>
           <li><strong>dus:cerez</strong>: çerez bildirimindeki tercihiniz.</li>
+          <li><strong>dus:liste</strong>: tercih listesi taslağınız (en fazla 30 program adresi).</li>
+          <li><strong>dus:kiyas</strong>: karşılaştırmaya eklediğiniz programlar (en fazla 3).</li>
+          <li><strong>dus:puan</strong>: “Puanınızla hangi programlar?” aracına yazdığınız K ve T puanı.</li>
         </ul>
-        <p>
-          Tercih listesi, karşılaştırma ve puan hesaplama araçları açıldığında bunların kayıtları da (ör. tercih taslağınız) aynı önekle
-          yalnız bu cihazda tutulacak ve bu liste güncellenecektir.
-        </p>
+        <p>Bu kayıtları tarayıcınızın site verilerini temizleyerek ya da araçlardaki “temizle” düğmeleriyle silebilirsiniz.</p>
         <p>
           Site bağlantı olmadan da açılsın diye sayfaların bir kopyası tarayıcının önbelleğinde (Cache Storage) tutulur. Bu kopyada sizinle
           ilgili bilgi yoktur.

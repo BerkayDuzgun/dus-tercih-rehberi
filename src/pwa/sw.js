@@ -7,8 +7,8 @@
 const SURUM = "__SURUM__";
 const ONBELLEK = `dus-${SURUM}`;
 const KOK = new URL("./", self.location).pathname;
-const KABUK = ["", "sss/", "hakkinda/", "cevrimdisi/"].map((p) => KOK + p);
-const VERI = [].map((p) => KOK + p);
+const KABUK = ["", "tercihlerim/", "karsilastir/", "rehber/", "sss/", "hakkinda/", "cevrimdisi/"].map((p) => KOK + p);
+const VERI = ["data/programlar.json"].map((p) => KOK + p);
 
 /** Sayfayı ve HTML'de adı geçen bütün betik, stil ve yazı tiplerini saklar */
 async function sayfaSakla(c, yol) {

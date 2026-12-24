@@ -3,9 +3,7 @@ import { SITE } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-/** out/manifest.webmanifest. Görseller scripts/kimlik.cjs ile üretilir.
- *  Kısayollar (Hesapla, Tercihlerim; simgeler public/kisayol-*.png hazır) ve ekran görüntüleri, sayfaları açılınca (Faz 2) eklenir:
- *  manifest var olmayan bir adrese yönlendirmez. */
+/** out/manifest.webmanifest. Görseller scripts/kimlik.cjs ile üretilir. */
 export default function manifest(): MetadataRoute.Manifest {
   const b = SITE.base;
   return {
@@ -17,6 +15,10 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: `${b}/icon-192.png`, type: "image/png", sizes: "192x192", purpose: "any" },
       { src: `${b}/icon-512.png`, type: "image/png", sizes: "512x512", purpose: "any" },
       { src: `${b}/icon-maskable-512.png`, type: "image/png", sizes: "512x512", purpose: "maskable" },
+    ],
+    shortcuts: [
+      { name: "Puanınızla hangi programlar?", short_name: "Puanla ara", url: `${b}/?kaynak=kisayol#puan`, icons: [{ src: `${b}/kisayol-hesapla.png`, sizes: "96x96", type: "image/png" }] },
+      { name: "Tercih listem", short_name: "Tercihlerim", url: `${b}/tercihlerim/?kaynak=kisayol`, icons: [{ src: `${b}/kisayol-tercihlerim.png`, sizes: "96x96", type: "image/png" }] },
     ],
   };
 }

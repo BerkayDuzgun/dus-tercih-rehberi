@@ -4,8 +4,10 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CerezBandi } from "@/components/CerezBandi";
-import { MENU, REKLAM_ACIK } from "@/lib/site";
-import { yaz } from "@/lib/store";
+import { BookOpen, GitCompareArrows, ListOrdered, Search } from "lucide-react";
+import { Duyuru } from "@/components/Duyuru";
+import { REKLAM_ACIK } from "@/lib/site";
+import { useKiyas, useListe, yaz } from "@/lib/store";
 
 /** Sondaki eğik çizgiyi atar ("/sss/" → "/sss", "/" → "/") */
 const yol = (p: string | null) => (p && p !== "/" ? p.replace(/\/+$/, "") || "/" : "/");
@@ -43,10 +45,22 @@ export function SayfaBandi({ etiket, baslik, aciklama, children }: { etiket?: st
   );
 }
 
+/** Üst menü (masaüstü) ve alt menü (telefon): araçlar önde; SSS yalnız üst menüde */
+const ARACLAR = [
+  { href: "/", ad: "Ara", Ikon: Search },
+  { href: "/tercihlerim/", ad: "Tercihlerim", Ikon: ListOrdered },
+  { href: "/karsilastir/", ad: "Karşılaştır", Ikon: GitCompareArrows },
+  { href: "/rehber/", ad: "Rehber", Ikon: BookOpen },
+];
+const UST = [...ARACLAR, { href: "/sss/", ad: "SSS", Ikon: null }];
+
 /** Site kabuğu: açık üst çubuk, alt bilgi ve çerez bandı. Sayfalar kendi <main>'ini verir. */
 export function Kabuk({ children }: { children: ReactNode }) {
   const p = yol(usePathname());
   const etkin = (href: string) => (yol(href) === p ? ("page" as const) : undefined);
+  // Alt sayfalarda da bölümü işaretle (/rehber/… → Rehber)
+  const bolum = (href: string) => (href !== "/" && p.startsWith(yol(href)) ? true : undefined);
+  const sayac: Record<string, number> = { "/tercihlerim/": useListe().length, "/karsilastir/": useKiyas().length };
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -62,11 +76,11 @@ export function Kabuk({ children }: { children: ReactNode }) {
           </Link>
           <nav aria-label="Ana menü" className="hidden md:block">
             <ul className="flex items-center gap-1">
-              {MENU.map((m) => (
+              {UST.map((m) => (
                 <li key={m.href}>
-                  <Link href={m.href} aria-current={etkin(m.href)}
-                    className="inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold text-soluk transition-colors duration-200 hover:bg-marka-acik hover:text-murekkep aria-[current=page]:bg-marka-acik aria-[current=page]:text-gul">
-                    {m.ad}
+                  <Link href={m.href} aria-current={etkin(m.href)} data-bolum={bolum(m.href)}
+                    className="inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold text-soluk transition-colors duration-200 hover:bg-marka-acik hover:text-murekkep aria-[current=page]:bg-marka-acik aria-[current=page]:text-gul data-bolum:text-gul">
+                    {m.ad}{sayac[m.href] ? <span className="sayi ml-1.5 rounded-full bg-marka px-1.5 text-[12px] text-white">{sayac[m.href]}</span> : null}
                   </Link>
                 </li>
               ))}
@@ -77,7 +91,24 @@ export function Kabuk({ children }: { children: ReactNode }) {
 
       <div id="icerik" className="flex-1">{children}</div>
 
-      <footer className="yazdirma mt-16 border-t border-cizgi bg-yuzey">
+      <nav aria-label="Araçlar" className="yazdirma fixed inset-x-0 bottom-0 z-30 border-t border-cizgi bg-yuzey/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+        <ul className="grid grid-cols-4">
+          {ARACLAR.map(({ href, ad, Ikon }) => (
+            <li key={href}>
+              <Link href={href} aria-current={etkin(href)} data-bolum={bolum(href)}
+                className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-bold text-soluk aria-[current=page]:text-gul data-bolum:text-gul">
+                <span className="relative">
+                  <Ikon size={22} aria-hidden="true" />
+                  {sayac[href] ? <span className="sayi absolute -top-1.5 -right-3 min-w-5 rounded-full bg-marka px-1 text-center text-[11px] leading-5 text-white">{sayac[href]}<span className="sr-only"> program</span></span> : null}
+                </span>
+                {ad}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <footer className="yazdirma mt-16 border-t border-cizgi bg-yuzey pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
         <div className="mx-auto max-w-6xl px-4 pt-8 pb-10 text-[15px] text-soluk">
           <p className="flex items-center gap-3 text-murekkep">
             <span className="shrink-0 dark:hidden"><BrandLogo surum="amblem" zemin="acik" dekoratif className="size-7" /></span>
@@ -118,6 +149,7 @@ export function Kabuk({ children }: { children: ReactNode }) {
         </div>
       </footer>
 
+      <Duyuru />
       <CerezBandi />
     </div>
   );

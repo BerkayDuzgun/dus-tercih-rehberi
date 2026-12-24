@@ -1,0 +1,143 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowDown, ArrowUp, Link2, Printer, Share2, Trash2 } from "lucide-react";
+import { puanFor, YonRozeti } from "@/components/ProgramKarti";
+import { DONEM_AD, TERCIH_SINIRI, TUR_AD, dalBul, puanYaz, type ProgramOzet } from "@/lib/dus";
+import { useProgramlar } from "@/lib/istemciVeri";
+import { useListe, usePuan, yaz } from "@/lib/store";
+
+const ADRES = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+/** ?l=adres1,adres2 → geçerli, yinelenmeyen adresler (en çok 30) */
+export function paylasimCoz(l: string) {
+  const parca = l.split(",").map((x) => x.trim()).filter(Boolean);
+  const gecerli = [...new Set(parca.filter((x) => ADRES.test(x) && x.length <= 140))];
+  return { adresler: gecerli.slice(0, TERCIH_SINIRI), fazla: Math.max(0, gecerli.length - TERCIH_SINIRI), bozuk: parca.length - parca.filter((x) => ADRES.test(x)).length };
+}
+const paylasimAdresi = (l: string[]) => `${location.origin}/tercihlerim/?l=${l.join(",")}`;
+
+/** Paylaşılan görünüm dizinlenmesin: statik sayfa sorguya göre değişemediği için noindex tarayıcıda eklenir */
+function noindexKoy() {
+  let m = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+  const eski = m?.content ?? null;
+  if (!m) { m = document.createElement("meta"); m.name = "robots"; document.head.appendChild(m); }
+  m.content = "noindex, follow";
+  const el = m;
+  return () => { if (eski == null) el.remove(); else el.content = eski; };
+}
+
+function Satir({ p, i, n, puan, komsu }: { p: ProgramOzet; i: number; n: number; puan: { K: string; T: string }; komsu: (string | undefined)[] }) {
+  const liste = useListe();
+  /** Görünen komşuyla yer değiştirir (listede verimizde olmayan adres varsa sıra yine doğru kalır) */
+  const tasi = (yon: -1 | 1) => {
+    const diger = komsu[yon === -1 ? 0 : 1];
+    if (!diger) return;
+    const l = [...liste];
+    const a = l.indexOf(p.s), b = l.indexOf(diger);
+    [l[a], l[b]] = [l[b]!, l[a]!];
+    yaz("liste", l);
+  };
+  const dal = dalBul(p.d)!;
+  return (
+    <li className="kart relative flex gap-3 overflow-hidden py-4 pl-6 md:py-4 md:pl-7">
+      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5" style={{ background: dal.renk }} />
+      <span className="sayi mt-0.5 w-7 shrink-0 text-lg font-bold text-gul">{i + 1}.</span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[14px] font-bold text-soluk">{dal.ad} · {p.il}{p.t !== "uni" ? ` · ${TUR_AD[p.t]}` : ""}{p.y ? " · Yabancı uyruklu" : ""}</p>
+        <Link href={`/program/${p.s}/`} className="font-extrabold underline-offset-4 hover:text-gul hover:underline">{p.u}</Link>
+        <p className="mt-1 text-[15px]">
+          En küçük puan {p.r ? `(${DONEM_AD[p.r.d]})` : ""}: <b className="sayi">{p.r ? (p.r.e == null ? "yerleşen yok" : puanYaz(p.r.e)) : "—"}</b>
+          <span className="text-soluk"> · Kontenjan ({DONEM_AD[p.kd]}): <span className="sayi">{p.k ?? "—"}</span></span>
+        </p>
+        <div className="mt-1.5"><YonRozeti puan={puanFor(p, puan)} taban={p.r?.e ?? null} /></div>
+      </div>
+      <div className="yazdirma flex shrink-0 flex-col gap-1 sm:flex-row sm:items-start">
+        <button type="button" onClick={() => tasi(-1)} disabled={i === 0} className="dugme px-0" aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={20} aria-hidden="true" /></button>
+        <button type="button" onClick={() => tasi(1)} disabled={i === n - 1} className="dugme px-0" aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={20} aria-hidden="true" /></button>
+        <button type="button" onClick={() => yaz("liste", liste.filter((x) => x !== p.s))} className="dugme px-0 text-gul" aria-label={`${i + 1}. tercihi listeden çıkar`}><Trash2 size={20} aria-hidden="true" /></button>
+      </div>
+    </li>
+  );
+}
+
+function GelenListe({ harita, mevcut }: { harita: Map<string, ProgramOzet> | null; mevcut: string[] }) {
+  const [gelen, setGelen] = useState<ReturnType<typeof paylasimCoz> | null>(null);
+  const [mesaj, setMesaj] = useState("");
+  useEffect(() => { const l = new URLSearchParams(location.search).get("l"); if (l != null) setGelen(paylasimCoz(l)); }, []);
+  const acik = gelen != null;
+  useEffect(() => (acik ? noindexKoy() : undefined), [acik]);
+  if (mesaj) return <p role="status" className="kart mb-6">{mesaj}</p>;
+  if (!gelen) return null;
+  const bilinen = harita ? gelen.adresler.filter((s) => harita.has(s)) : gelen.adresler;
+  const kapat = (m: string) => { history.replaceState(history.state, "", location.pathname); setGelen(null); setMesaj(m); };
+  const al = () => {
+    if (mevcut.length && !window.confirm(`Bu cihazdaki ${mevcut.length} programlık listeniz, paylaşılan listeyle değiştirilsin mi?`)) return;
+    yaz("liste", bilinen);
+    kapat(`Paylaşılan liste kaydedildi (${bilinen.length} program).`);
+  };
+  return (
+    <section aria-labelledby="gelen-baslik" className="kart mb-6 border-l-4 border-l-ardic" data-testid="gelen-liste">
+      <h2 id="gelen-baslik" className="text-lg font-extrabold">Size bir tercih listesi paylaşıldı ({bilinen.length} program)</h2>
+      {(gelen.fazla > 0 || gelen.bozuk > 0 || (harita && bilinen.length < gelen.adresler.length)) && (
+        <p className="mt-1 text-[15px] text-soluk">Bağlantıdaki bazı adresler okunamadı ya da artık verimizde yok; onlar atlandı.</p>
+      )}
+      <ol className="mt-3 list-decimal space-y-1 pl-6 text-[15px]">
+        {bilinen.map((s) => { const p = harita?.get(s); return <li key={s}>{p ? <Link href={`/program/${s}/`} className="font-semibold text-gul underline underline-offset-4">{p.u}, {dalBul(p.d)!.ad}</Link> : s}</li>; })}
+      </ol>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button type="button" onClick={al} disabled={!bilinen.length} className="dugme-ana">Listem olarak kaydet</button>
+        <button type="button" onClick={() => kapat("")} className="dugme-sade">Kapat</button>
+      </div>
+    </section>
+  );
+}
+
+export function TercihListesi() {
+  const veri = useProgramlar();
+  const liste = useListe();
+  const puan = usePuan();
+  const [kopya, setKopya] = useState("");
+  const harita = useMemo(() => (Array.isArray(veri) ? new Map(veri.map((p) => [p.s, p])) : null), [veri]);
+  const programlar = harita ? liste.map((s) => harita.get(s)).filter((x): x is ProgramOzet => !!x) : [];
+  const kayip = harita ? liste.length - programlar.length : 0;
+  const paylas = async () => {
+    const url = paylasimAdresi(programlar.map((p) => p.s));
+    if (navigator.share) { try { await navigator.share({ title: "DUS tercih listem", url }); return; } catch { /* vazgeçildi */ } }
+    try { await navigator.clipboard.writeText(url); setKopya("Bağlantı kopyalandı."); } catch { setKopya(url); }
+  };
+  return (
+    <div>
+      <GelenListe harita={harita} mevcut={liste} />
+      {veri === "hata" && <p className="kart">Program listesi yüklenemedi. Bağlantınızı denetleyip sayfayı yenileyin.</p>}
+      {veri === null && liste.length > 0 && <p aria-live="polite">Listeniz yükleniyor…</p>}
+      {harita && kayip > 0 && (
+        <p className="kart mb-4" role="status">
+          Listenizdeki {kayip} program artık verimizde yok.{" "}
+          <button type="button" className="font-semibold text-gul underline underline-offset-4" onClick={() => yaz("liste", liste.filter((s) => harita.has(s)))}>Listeden temizle</button>
+        </p>
+      )}
+      {liste.length === 0 ? (
+        <div className="kart text-center">
+          <p className="text-lg font-bold">Listeniz boş.</p>
+          <p className="mt-1 text-soluk">Ana sayfada programları arayıp “Listeye ekle” ile en fazla {TERCIH_SINIRI} program ekleyebilirsiniz.</p>
+          <Link href="/" className="dugme-ana mt-4">Program ara</Link>
+        </div>
+      ) : (
+        <>
+          <p className="mb-3 font-semibold" data-testid="liste-sayisi"><span className="sayi">{liste.length}</span> / {TERCIH_SINIRI} tercih</p>
+          <ol className="space-y-3">
+            {programlar.map((p, i) => <Satir key={p.s} p={p} i={i} n={programlar.length} puan={puan} komsu={[programlar[i - 1]?.s, programlar[i + 1]?.s]} />)}
+          </ol>
+          <div className="yazdirma mt-6 flex flex-wrap gap-2">
+            <button type="button" onClick={paylas} className="dugme-ana"><Share2 size={18} aria-hidden="true" /> Listeyi paylaş</button>
+            <button type="button" onClick={() => window.print()} className="dugme-sade"><Printer size={18} aria-hidden="true" /> Yazdır</button>
+            <button type="button" onClick={() => { if (window.confirm("Bütün liste silinsin mi?")) yaz("liste", []); }} className="dugme-sade text-gul">
+              <Trash2 size={18} aria-hidden="true" /> Listeyi temizle
+            </button>
+          </div>
+          {kopya && <p role="status" className="mt-3 flex items-start gap-2 text-[15px] break-all"><Link2 size={18} aria-hidden="true" className="mt-1 shrink-0" />{kopya}</p>}
+        </>
+      )}
+    </div>
+  );
+}

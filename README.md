@@ -5,16 +5,23 @@ Yayın adresi: https://disuzmanyolu.com
 
 Mobil öncelikli, tamamen statik bir Next.js sitesidir (Next 16 App Router, statik dışa aktarım, React 19, Tailwind 4, TypeScript strict). Cloudflare Pages'te yayımlanır.
 
-## Durum: Faz 0 (iskelet)
+## Durum: Faz 2 (arayüz)
 
 | Faz | İçerik | Durum |
 |---|---|---|
 | 0 | İskelet, ortak altyapı, kimlik, kabuk, yasal sayfalar, manifest ve simgeler, robots, 404, reklam yerleri | tamam |
-| 1 | Veri: ÖSYM belgelerinin ayrıştırılması, doğrulama, bağımsız ikinci okuma | belgeler bekleniyor (`data/raw/`) |
-| 2 | Arayüz: arama, ayrıntı, puan hesaplama, tercih listesi ve paylaşım, karşılaştırma, rehber | Faz 1 sonrası |
+| 1 | Veri: ÖSYM belgelerinin ayrıştırılması, doğrulama, bağımsız ikinci okuma | tamam |
+| 2 | Arayüz: arama, ayrıntı, puan hesaplama, tercih listesi ve paylaşım, karşılaştırma, rehber | tamam |
 | 3 | Kalite: Lighthouse, axe, CLS, taşma, kullanıcı akışı | Faz 2 sonrası |
 
-Veri doğrulanana kadar `src/lib/site.ts` içindeki `VERI_HAZIR = false`'tur: bütün sayfalar `noindex` taşır, site haritası yalnız metin sayfalarını içerir, araç sayfaları ve menüde araç bağlantısı yoktur.
+`src/lib/site.ts` içindeki `VERI_HAZIR` artık `true`: site dizinlenebilir. `false` yapılırsa bütün sayfalar `noindex` olur.
+
+### Sayfalar ve veri akışı
+- `src/lib/veri.ts` (yalnız derleme): `public/data/dus.json`'dan program varlıklarını kurar. Program kodu her dönem yeniden verildiği için dönemler **ad + kontenjan türü (+ kurum türü)** ile eşleşir; sayfa adresi de bu addan üretilir (`/program/<üniversite>-<fakülteye özgü ad>-<dal>[-<tür>][-yabanci-uyruklu]/`). 2025 Gülhane satırları (kurum türü belgede yok) eşleştirilmez.
+- `/data/programlar.json`: istemci araçlarının okuduğu sade liste (`src/lib/dus.ts` `ProgramOzet`).
+- `/` arama + “Puanınızla hangi programlar?” (K/T dala göre: Oral Patoloji T), `/program/[slug]/`, `/dal/[dal]/` (≥3 program), `/il/[il]/` (≥3 program), `/tercihlerim/` (30, `?l=` paylaşım), `/karsilastir/` (3), `/rehber/` ve 4 yazı.
+- Hiçbir dönemde puanı olmayan program sayfası `noindex` ve site haritasında yok (`ince()`).
+- Yön: puan − en yeni en küçük puan; |fark| < 0,5 ise “sınırda, kesin değil” (`SINIR_PAYI`).
 
 ## Kurallar
 
@@ -55,11 +62,11 @@ Kimlik görselleri `node scripts/kimlik.cjs` ile üretilir: `favicon.svg`, `favi
 
 ## Reklam
 
-`src/components/AdSlot.tsx`: yer başına sabit yükseklik (CLS 0), betik yalnız çerez onayı “Kabul et” ise ve yer ekrana yaklaşınca yüklenir, dolmayan yer kapanır. Faz 0'da hiçbir sayfada reklam yeri yoktur (içerik sayfası yok); yerler Faz 2'de liste, sonuç, yan ve içerik konumlarına konur. AdSense panelinde otomatik reklamlar kapalı tutulmalıdır.
+`src/components/AdSlot.tsx`: yer başına sabit yükseklik (CLS 0), betik yalnız çerez onayı “Kabul et” ise ve yer ekrana yaklaşınca yüklenir, dolmayan yer kapanır. Yerler: arama sonuçlarında 6. karttan sonra (liste), program, dal, il ve rehber sayfalarında içerik yeri. AdSense panelinde otomatik reklamlar kapalı tutulmalıdır.
 
 ## Çevrimdışı
 
-`src/pwa/sw.js` (derlemede `/sw.js` olarak sürüm damgasıyla yazılır): sayfalar önce ağdan (4 sn), olmazsa önbellekten, o da yoksa `/cevrimdisi/`. Faz 2'de veri JSON'u ve araç sayfaları kabuğa eklenir.
+`src/pwa/sw.js` (derlemede `/sw.js` olarak sürüm damgasıyla yazılır): sayfalar önce ağdan (4 sn), olmazsa önbellekten, o da yoksa `/cevrimdisi/`. Kabukta ana sayfa, tercihlerim, karşılaştır, rehber, SSS, hakkında ve `/data/programlar.json` önceden saklanır.
 
 ## Veri
 

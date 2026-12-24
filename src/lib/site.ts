@@ -7,11 +7,8 @@ export const SITE = {
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
 };
 
-/**
- * Faz 0 (iskelet): veri henüz doğrulanmadı, içerik sayfası yok. Bu sürede bütün site noindex'tir ve site haritası
- * yalnız yasal sayfaları taşır. Veri doğrulanıp arayüz açılınca (Faz 2) true yapın.
- */
-export const VERI_HAZIR = false;
+/** false iken bütün site noindex olur (veri doğrulanmadan yayına çıkmasın diye). Faz 1 doğrulaması geçti; Faz 2'de açıldı. */
+export const VERI_HAZIR = true;
 
 /** Reklam yerleri. Kimlikler yalnızca ortam değişkeninden gelir; koda yazılmaz.
  *  NEXT_PUBLIC_* adları Next derlemede yerine koyabilsin diye tek tek, açıkça yazılır. */
@@ -34,14 +31,15 @@ export const REKLAM_ACIK = Boolean(REKLAM.istemci) || REKLAM.onizleme;
 /** Metin sayfalarının son içerik değişikliği (site haritası lastmod) */
 export const ICERIK_TARIHI = "2026-12-24";
 /** Site haritasına girecek sabit sayfalar; yeni sayfa eklerken buraya da ekleyin */
-export const PAGES = ["/", "/sss/", "/hakkinda/", "/iletisim/", "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
+export const PAGES = ["/", "/tercihlerim/", "/karsilastir/", "/rehber/", "/sss/", "/hakkinda/", "/iletisim/", "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
 
-/** Üst menü ve mobil alt menü. Yalnız var olan sayfalar: araçlar (arama, hesapla, tercihler, kıyas) Faz 2'de eklenir. */
+/** Üst menü (masaüstü) ve mobil alt menü */
 export const MENU: { href: string; ad: string }[] = [
-  { href: "/", ad: "Ana sayfa" },
-  { href: "/hakkinda/", ad: "Hakkında" },
+  { href: "/", ad: "Ara" },
+  { href: "/tercihlerim/", ad: "Tercihlerim" },
+  { href: "/karsilastir/", ad: "Karşılaştır" },
+  { href: "/rehber/", ad: "Rehber" },
   { href: "/sss/", ad: "SSS" },
-  { href: "/iletisim/", ad: "İletişim" },
 ];
 
 // Kimlik ortadaki 630×630 karede: WhatsApp küçük önizlemesi görselin ortasını kare kırpar.

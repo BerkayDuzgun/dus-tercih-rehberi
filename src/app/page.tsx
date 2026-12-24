@@ -1,59 +1,83 @@
 import Link from "next/link";
-import { BadgeCheck, FileText, ShieldCheck } from "lucide-react";
-import { Amblem } from "@/components/BrandLogo";
-import { pageMeta } from "@/lib/site";
+import { Arama } from "@/components/Arama";
+import { Ld } from "@/components/Ld";
+import { DALLAR, DONEM_AD, SON_DONEM, sirala } from "@/lib/dus";
+import { REHBER } from "@/lib/rehber";
+import { SITE, pageMeta } from "@/lib/site";
+import { DAL_SAYFALARI, IL_SAYFALARI, ILLER, PROGRAMLAR, ozet } from "@/lib/veri";
 
 export const metadata = pageMeta(
-  "Diş Uzman Yolu – DUS kadro ve tercih rehberi",
-  "Diş Hekimliğinde Uzmanlık Eğitimi Giriş Sınavı (DUS) için ÖSYM'nin resmî belgelerine dayanan bağımsız kadro ve tercih rehberi. Veriler doğrulama aşamasındadır.",
+  "DUS tercih rehberi: kadrolar ve en küçük puanlar – Diş Uzman Yolu",
+  `DUS uzmanlık öğrencisi kadrolarını dala, ile ve kuruma göre arayın; ${PROGRAMLAR.length} programın ÖSYM'nin açıkladığı en küçük puanlarını puanınızla karşılaştırın, 30'luk tercih listenizi hazırlayın.`,
   "/",
 );
 
-const ILKELER = [
-  { Ikon: FileText, baslik: "Yalnız resmî belge", metin: "Kadro, kontenjan ve puan bilgileri yalnızca ÖSYM'nin yayımladığı kılavuz ve sonuç belgelerinden alınır. Bilinmeyen değer tahmin edilmez, “—” olarak gösterilir." },
-  { Ikon: BadgeCheck, baslik: "İki kez okunur", metin: "Her belge bir ayrıştırıcıyla okunur, ardından birbirinden bağımsız ikinci bir okumayla karşılaştırılır. Fark kalmadan veri yayımlanmaz." },
-  { Ikon: ShieldCheck, baslik: "Bilgileriniz sizde", metin: "Üyelik yok. Tercih taslağınız ve puanınız yalnızca kendi tarayıcınızda saklanır, sunucuya gönderilmez." },
-];
+const bag = "font-semibold text-gul underline decoration-cizgi-koyu underline-offset-4 hover:decoration-gul";
 
 export default function Sayfa() {
+  const ilk = sirala(PROGRAMLAR.map(ozet), "taban-azalan").slice(0, 24);
+  const acik = PROGRAMLAR.filter((p) => p.kontenjanlar[SON_DONEM]).length;
   return (
     <main>
+      <Ld veri={{ "@type": "WebSite", name: SITE.name, url: SITE.url + "/", inLanguage: "tr" }} />
       <div className="border-b border-cizgi bg-marka-acik">
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 pt-10 pb-12 md:grid-cols-[1fr_auto] md:pt-16 md:pb-16">
-          <div className="max-w-2xl">
-            <p className="text-[13px] font-bold tracking-wide text-gul uppercase">DUS tercih rehberi</p>
-            <h1 className="mt-2 text-[2rem] leading-tight font-extrabold md:text-5xl">Uzmanlık tercihinizi resmî verilerle planlayın</h1>
-            <p className="mt-4 text-lg text-soluk">
-              Diş Uzman Yolu, Diş Hekimliğinde Uzmanlık Eğitimi Giriş Sınavı (DUS) için hazırlanan bağımsız bir rehberdir.
-              Kadroları uzmanlık dalına ve kuruma göre aramayı, geçmiş taban puanlarını görmeyi ve tercih listenizi taslak olarak hazırlamayı amaçlar.
-            </p>
-            <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-cizgi-koyu bg-yuzey px-4 py-2 text-[15px] font-semibold" data-testid="durum">
-              <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-ardic" />
-              Veriler hazırlanıyor: araçlar, ÖSYM belgeleri doğrulandıktan sonra açılacak.
-            </p>
-          </div>
-          <div aria-hidden="true" className="hidden size-44 items-center justify-center rounded-[2.5rem] bg-marka shadow-yumusak md:flex">
-            <Amblem zemin="koyu" className="size-28" />
-          </div>
+        <div className="mx-auto max-w-6xl px-4 pt-8 pb-8 md:pt-12 md:pb-10">
+          <p className="text-[13px] font-bold tracking-wide text-gul uppercase">DUS tercih rehberi</p>
+          <h1 className="mt-1.5 max-w-3xl text-[2rem] leading-tight font-extrabold md:text-5xl">Uzmanlık tercihinizi resmî verilerle planlayın</h1>
+          <p className="mt-3 max-w-2xl text-lg text-soluk">
+            {DONEM_AD[SON_DONEM]} döneminde {acik} programda uzmanlık öğrencisi kadrosu açıldı. Kadroları dala ve ile göre arayın,
+            ÖSYM&apos;nin açıkladığı en küçük puanları kendi puanınızla karşılaştırın, tercih listenizi taslak olarak hazırlayın.
+          </p>
         </div>
       </div>
 
-      <section aria-labelledby="ilke-baslik" className="mx-auto max-w-6xl px-4 py-12">
-        <h2 id="ilke-baslik" className="text-2xl font-extrabold">Bu rehber nasıl hazırlanıyor?</h2>
-        <ul className="mt-6 grid gap-4 md:grid-cols-3">
-          {ILKELER.map(({ Ikon, baslik, metin }) => (
-            <li key={baslik} className="kart">
-              <span className="inline-flex size-11 items-center justify-center rounded-full bg-ardic-acik text-ardic"><Ikon size={22} aria-hidden="true" /></span>
-              <h3 className="mt-4 text-lg font-bold">{baslik}</h3>
-              <p className="mt-1 text-soluk">{metin}</p>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-8 text-[17px]">
-          Ayrıntılar için <Link href="/hakkinda/" className="font-semibold text-gul underline decoration-cizgi-koyu underline-offset-4 hover:decoration-gul">Hakkında</Link> ve{" "}
-          <Link href="/sss/" className="font-semibold text-gul underline decoration-cizgi-koyu underline-offset-4 hover:decoration-gul">sık sorulan sorular</Link> sayfalarına bakabilirsiniz.
-        </p>
-      </section>
+      <div className="mx-auto max-w-6xl px-4 pt-8">
+        <Arama ilk={ilk} iller={ILLER.map((i) => i.ad)} />
+
+        <section aria-labelledby="dal-baslik" className="mt-14">
+          <h2 id="dal-baslik" className="text-xl font-extrabold">Uzmanlık dallarına göre</h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {DALLAR.filter((d) => DAL_SAYFALARI.some((x) => x.kod === d.kod)).map((d) => (
+              <li key={d.kod}>
+                <Link href={`/dal/${d.slug}/`} className="kart flex min-h-11 items-center gap-3 py-4 font-bold hover:border-gul md:py-4">
+                  <span aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ background: d.renk }} />
+                  {d.ad}
+                  <span className="sayi ml-auto text-[15px] font-normal text-soluk">{PROGRAMLAR.filter((p) => p.dal === d.kod).length}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="il-baslik" className="mt-12">
+          <h2 id="il-baslik" className="text-xl font-extrabold">İllere göre</h2>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {IL_SAYFALARI.map((i) => (
+              <li key={i.slug}>
+                <Link href={`/il/${i.slug}/`} className="dugme-sade px-4 text-[15px] font-semibold">
+                  {i.ad} <span className="sayi text-soluk">{i.programlar.length}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="rehber-baslik" className="mt-12">
+          <h2 id="rehber-baslik" className="text-xl font-extrabold">Tercihten önce okuyun</h2>
+          <ul className="mt-4 grid gap-3 md:grid-cols-2">
+            {REHBER.map((r) => (
+              <li key={r.slug} className="kart">
+                <h3 className="font-bold"><Link href={`/rehber/${r.slug}/`} className="hover:text-gul hover:underline">{r.baslik}</Link></h3>
+                <p className="mt-1 text-[15px] text-soluk">{r.ozet}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-[15px] text-soluk">
+            Veriler ÖSYM&apos;nin 2025 ve 2026 dönemlerine ait kontenjan tabloları ve en küçük/en büyük puan belgelerinden alınmıştır.
+            Belgelerin listesi <Link href="/hakkinda/" className={bag}>Hakkında</Link> sayfasındadır.
+          </p>
+        </section>
+      </div>
     </main>
   );
 }

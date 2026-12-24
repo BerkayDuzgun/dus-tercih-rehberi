@@ -1,0 +1,175 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { AdSlot } from "@/components/AdSlot";
+import { SayfaBandi } from "@/components/Kabuk";
+import { Ld, kirinti } from "@/components/Ld";
+import { ProgramIslem } from "@/components/ProgramIslem";
+import { DONEMLER, DONEM_AD, TUR_AD, dalBul, kisaKurum, puanTuruDal, puanYaz, slugla } from "@/lib/dus";
+import { pageMeta } from "@/lib/site";
+import { DAL_SAYFALARI, IL_SAYFALARI, PROGRAM, PROGRAMLAR, belge, ince, kontenjanSayi, sonSonuc, sonTablo, type Program } from "@/lib/veri";
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return PROGRAMLAR.map((p) => ({ slug: p.slug }));
+}
+
+/** "Kurum: Dal" ve gerekirse kontenjan türü */
+export function programAdi(p: Program) {
+  const ek = [p.tur !== "uni" ? TUR_AD[p.tur] : "", p.yabanci ? "yabancı uyruklu" : ""].filter(Boolean).join(", ");
+  return `${p.kurum}, ${dalBul(p.dal)!.ad}${ek ? ` (${ek})` : ""}`;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const p = PROGRAM.get((await params).slug);
+  if (!p) return {};
+  const r = sonSonuc(p);
+  const k = sonTablo(p);
+  const ks = kontenjanSayi(p, k);
+  const m = pageMeta(
+    `${kisaKurum(p.kurum)} ${dalBul(p.dal)!.ad}${p.yabanci ? " (yabancı uyruklu)" : ""}${p.tur !== "uni" ? ` (${TUR_AD[p.tur]})` : ""} DUS en küçük puanı`,
+    `${programAdi(p)}: ${DONEM_AD[k.donem]} kontenjanı ${ks ?? "—"}${r ? `, ${DONEM_AD[r.donem]} en küçük puanı ${r.enKucuk == null ? "oluşmadı (yerleşen yok)" : puanYaz(r.enKucuk)}` : ""}. ÖSYM belgelerinden dört dönemlik kontenjan ve puan bilgisi.`,
+    `/program/${p.slug}/`,
+  );
+  return ince(p) ? { ...m, robots: { index: false, follow: true } } : m;
+}
+
+const bag = "font-semibold text-gul underline decoration-cizgi-koyu underline-offset-4 hover:decoration-gul";
+const th = "px-3 py-2 text-left text-[14px] font-bold text-soluk";
+const td = "px-3 py-2.5";
+
+export default async function Sayfa({ params }: { params: Promise<{ slug: string }> }) {
+  const p = PROGRAM.get((await params).slug);
+  if (!p) notFound();
+  const dal = dalBul(p.dal)!;
+  const tur = puanTuruDal(p.dal);
+  const r = sonSonuc(p);
+  const dalSayfa = DAL_SAYFALARI.find((d) => d.kod === p.dal);
+  const ilSayfa = IL_SAYFALARI.find((i) => i.ad === p.il);
+  const tablolar = DONEMLER.filter((d) => p.kontenjanlar[d]);
+  const birlikte = DONEMLER.some((d) => p.sonuclar[d]?.birlikte);
+  // Aynı ilde aynı daldaki diğer programlar
+  const komsu = PROGRAMLAR.filter((x) => x !== p && x.dal === p.dal && x.il === p.il).slice(0, 8);
+  const kaynaklar = DONEMLER.flatMap((d) => (["kontenjan", "sonuc"] as const).flatMap((rol) => {
+    const b = belge(d, rol);
+    const sayfa = rol === "kontenjan" ? p.kontenjanlar[d]?.sayfa : p.sonuclar[d]?.sayfa;
+    return b && sayfa ? [{ d, rol, b, sayfa }] : [];
+  }));
+
+  return (
+    <main>
+      <Ld veri={kirinti([["Ana sayfa", "/"], ...(dalSayfa ? [[dal.ad, `/dal/${dal.slug}/`] as [string, string]] : []), [programAdi(p), `/program/${p.slug}/`]])} />
+      <SayfaBandi etiket={`${dal.ad} · ${p.il}`} baslik={programAdi(p)}>
+        <div className="mt-4 flex flex-wrap gap-2 text-[14px] font-bold">
+          <span className="rounded-full bg-yuzey px-3 py-1">{tur} puanıyla yerleştirme</span>
+          <span className="rounded-full bg-yuzey px-3 py-1">{p.tur === "uni" ? (p.yabanci ? "Yabancı uyruklu kontenjanı" : "Genel kontenjan") : TUR_AD[p.tur]}</span>
+        </div>
+      </SayfaBandi>
+
+      <div className="mx-auto max-w-3xl px-4 py-8">
+        <ProgramIslem slug={p.slug} dal={p.dal} taban={r?.enKucuk ?? null} tabanDonem={r ? DONEM_AD[r.donem] : null} />
+
+        <section aria-labelledby="puan-baslik" className="mt-10">
+          <h2 id="puan-baslik" className="text-xl font-extrabold">Dönemlere göre en küçük ve en büyük puanlar</h2>
+          <p className="mt-1 text-soluk">ÖSYM&apos;nin yerleştirme sonuçlarına ilişkin en küçük ve en büyük puan belgelerinden. Puanlar {tur} puanıdır.</p>
+          <div tabIndex={0} role="region" aria-label="Dönemlere göre puan tablosu (yana kaydırılabilir)" className="mt-4 overflow-x-auto rounded-2xl border border-cizgi bg-yuzey">
+            <table className="w-full min-w-[560px] text-[15px]">
+              <caption className="sr-only">{programAdi(p)}: dönemlere göre kontenjan, yerleşen ve puanlar</caption>
+              <thead className="border-b border-cizgi bg-marka-acik/50">
+                <tr><th scope="col" className={th}>Dönem</th><th scope="col" className={th}>Kontenjan</th><th scope="col" className={th}>Yerleşen</th><th scope="col" className={th}>Boş</th><th scope="col" className={th}>En küçük</th><th scope="col" className={th}>En büyük</th></tr>
+              </thead>
+              <tbody>
+                {DONEMLER.map((d) => {
+                  const s = p.sonuclar[d];
+                  return (
+                    <tr key={d} className="border-b border-cizgi last:border-0">
+                      <th scope="row" className={`${td} text-left font-bold`}>{DONEM_AD[d]}</th>
+                      {s ? (
+                        <>
+                          <td className={`${td} sayi`}>{s.kontenjan}</td>
+                          <td className={`${td} sayi`}>{s.yerlesen}{s.birlikte && <span aria-label=", birlikte yerleştirme"> ★</span>}</td>
+                          <td className={`${td} sayi`}>{s.bos}</td>
+                          <td className={`${td} sayi font-bold`}>{s.enKucuk == null ? <span className="font-normal text-soluk">— yerleşen yok</span> : puanYaz(s.enKucuk)}</td>
+                          <td className={`${td} sayi`}>{s.enBuyuk == null ? <span className="text-soluk">—</span> : puanYaz(s.enBuyuk)}</td>
+                        </>
+                      ) : (
+                        <td colSpan={5} className={`${td} text-soluk`}>
+                          {p.eslesmedi.includes(d) ? "Önceki dönemle eşleştirilemedi (aşağıdaki nota bakın)." : "Bu dönemin belgesinde bu program yok."}
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <ul className="mt-3 space-y-1 text-[15px] text-soluk">
+            {birlikte && <li>★ Yerleşen sayısı kontenjandan fazla: eşit puanlı adaylar birlikte yerleştirildi (puanı ve tercih sırası aynı olan adaylar, kılavuz md. 5.8).</li>}
+            <li>“— yerleşen yok”: belgede puan yerine “--” yazıyor; o dönem bu programa kimse yerleşmedi.</li>
+            {p.eslesmedi.length > 0 && <li>Gülhane&apos;de aynı dalda hem üniversite hem bakanlık kontenjanı var; 2025 belgelerinde kontenjan türü yazmadığı için hangi satırın bu programa ait olduğu bilinemez. Yanlış eşleştirme yapmamak için bu dönemler boş bırakıldı.</li>}
+            <li>Bu bir tahmin değildir: yeni dönemde kontenjan ve aday sayısı değişince en küçük puan da değişir.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="kont-baslik" className="mt-10">
+          <h2 id="kont-baslik" className="text-xl font-extrabold">Kontenjan ve özel koşullar</h2>
+          <div className="mt-4 space-y-4">
+            {tablolar.map((d) => {
+              const k = p.kontenjanlar[d]!;
+              return (
+                <div key={d} className="kart">
+                  <h3 className="font-bold">{DONEM_AD[d]} kontenjan tablosu</h3>
+                  <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[15px] sm:grid-cols-3">
+                    <div><dt className="text-soluk">Kontenjan</dt><dd className="sayi text-lg font-bold">{kontenjanSayi(p, k) ?? "—"}</dd></div>
+                    <div><dt className="text-soluk">ÖSYM program kodu</dt><dd className="sayi text-lg font-bold">{k.kod}</dd></div>
+                    <div><dt className="text-soluk">Puan türü</dt><dd className="sayi text-lg font-bold">{k.puanTuru}</dd></div>
+                  </dl>
+                  {k.ozel.length > 0 ? (
+                    <div className="mt-3 border-t border-cizgi pt-3 text-[15px]">
+                      <p className="font-bold">Özel koşul ve açıklamalar</p>
+                      <ul className="mt-1 space-y-2">
+                        {k.ozel.map((o) => <li key={o.no}><span className="sayi font-bold">Bk. {o.no}</span> {o.metin || "Metin tercih kılavuzunda."}</li>)}
+                      </ul>
+                    </div>
+                  ) : <p className="mt-3 border-t border-cizgi pt-3 text-[15px] text-soluk">Bu dönem için özel koşul belirtilmemiş.</p>}
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-[15px] text-soluk">
+            Program kodu her dönem yeniden verilir; tercih yaparken o dönemin ÖSYM kontenjan tablosundaki kodu kullanın.
+            2027 kontenjanları henüz yayımlanmadı.
+          </p>
+        </section>
+
+        <AdSlot yer="icerik" />
+
+        <section aria-labelledby="kaynak-baslik" className="mt-10">
+          <h2 id="kaynak-baslik" className="text-xl font-extrabold">Kaynak belgeler</h2>
+          <ul className="mt-3 space-y-1.5 text-[15px]">
+            {kaynaklar.map(({ d, rol, b, sayfa }) => (
+              <li key={`${d}-${rol}`}>
+                <a href={b.adres} className={bag} rel="noopener">{`ÖSYM ${DONEM_AD[d]} ${rol === "kontenjan" ? "kontenjan tablosu" : "en küçük ve en büyük puanlar"}`}</a>, sayfa {sayfa}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {(komsu.length > 0 || dalSayfa || ilSayfa) && (
+          <section aria-labelledby="ilgili-baslik" className="mt-10">
+            <h2 id="ilgili-baslik" className="text-xl font-extrabold">İlgili sayfalar</h2>
+            {komsu.length > 0 && (
+              <ul className="mt-3 space-y-1.5">
+                {komsu.map((x) => <li key={x.slug}><Link href={`/program/${x.slug}/`} className={bag}>{programAdi(x)}</Link></li>)}
+              </ul>
+            )}
+            <p className="mt-4 flex flex-wrap gap-2">
+              {dalSayfa && <Link href={`/dal/${dal.slug}/`} className="dugme-sade text-[15px]">Bütün {dal.ad} programları</Link>}
+              {ilSayfa && <Link href={`/il/${slugla(p.il)}/`} className="dugme-sade text-[15px]">{p.il} programları</Link>}
+            </p>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
