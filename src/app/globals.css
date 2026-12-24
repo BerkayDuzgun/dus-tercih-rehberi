@@ -1,0 +1,82 @@
+@import "tailwindcss";
+/* Diş Uzman Yolu: sıcak açık zemin, gül kurusu/bordo marka, ardıç yeşili vurgu. Renk belirteçleri yalnız burada.
+   Kartlar yuvarlak (16 px) ve yumuşak gölgeli; uzmanlık dalı rengi kartın sol şeridinde. Sayılar Space Mono. */
+@theme {
+  /* Marka: bordo. Beyaz metinle 8,3:1; zeminde metin olarak 7,9:1 */
+  --color-marka: #9d174d; --color-marka-koyu: #831843; --color-marka-acik: #fbeaf0;
+  /* gul: etkileşim metni ve çerçevesi (koyu temada açılır); dolu düğmeler bg-marka kullanır */
+  --color-gul: #9d174d; --color-gul-koyu: #831843;
+  /* ardıç: ikinci vurgu (olumlu durum, etkin sekme çizgisi, rozet) */
+  --color-ardic: #3f6212; --color-ardic-koyu: #365314; --color-ardic-acik: #eef4e4;
+  --color-zemin: #fdf9f7; --color-yuzey: #ffffff; --color-murekkep: #2b1d22; --color-soluk: #6e5c63;
+  --color-cizgi: #eee2e5; --color-cizgi-koyu: #d8c3ca;
+  /* Uzmanlık dalı şeritleri (yalnız şerit ve nokta; metin her zaman mürekkep rengi) */
+  --color-dal-cerrahi: #b42318; --color-dal-radyoloji: #475467; --color-dal-endodonti: #7a2e8e; --color-dal-ortodonti: #1d4ed8;
+  --color-dal-pedodonti: #c2410c; --color-dal-periodontoloji: #15803d; --color-dal-protetik: #a16207; --color-dal-restoratif: #0e7490; --color-dal-diger: #8a7d82;
+  --font-sans: var(--font-nunito), system-ui, sans-serif; --font-mono: var(--font-space-mono), ui-monospace, monospace;
+  --shadow-yumusak: 0 1px 2px rgb(43 29 34 / 0.05), 0 6px 20px -6px rgb(43 29 34 / 0.12);
+  --ease-yol: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* Koyu tema: sistem tercihine göre */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-zemin: #161012; --color-yuzey: #201719; --color-murekkep: #f4ecef; --color-soluk: #bca9b0;
+    --color-cizgi: #35282d; --color-cizgi-koyu: #4b3b41;
+    --color-gul: #f39abf; --color-gul-koyu: #f8bcd5; --color-marka-acik: #3a1a27;
+    --color-ardic: #a9cc6e; --color-ardic-koyu: #c3de94; --color-ardic-acik: #243015;
+    --shadow-yumusak: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px -6px rgb(0 0 0 / 0.5);
+  }
+}
+@layer base {
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding: 4.5rem 0 calc(5rem + env(safe-area-inset-bottom)); }
+  body { background: var(--color-zemin); color: var(--color-murekkep); font-size: 17px; line-height: 1.65; overflow-wrap: break-word; }
+  body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+  h1, h2, h3 { text-wrap: balance; line-height: 1.2; letter-spacing: -0.015em; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-gul); outline-offset: 2px; }
+  .bg-marka :focus-visible { outline-color: #fff; }
+  ::selection { background: var(--color-marka-acik); }
+  select option, select optgroup { background-color: var(--color-yuzey); color: var(--color-murekkep); }
+  input::placeholder, textarea::placeholder { opacity: 1; }
+  input[type="checkbox"], input[type="radio"], progress { accent-color: var(--color-marka); }
+}
+/* Doldurulamayan reklam yeri boş kutu bırakmaz */
+.reklam:has(ins[data-ad-status="unfilled"]) { display: none; }
+
+@layer components {
+  /* Düğmeler: hap biçimi (tam yuvarlak), ≥44 px */
+  .dugme-ana, .dugme-sade, .dugme { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-5 font-bold transition-colors disabled:opacity-45; }
+  .dugme { @apply hover:bg-marka-acik; }
+  .dugme-ana { @apply bg-marka text-white hover:bg-marka-koyu; }
+  .dugme-sade { @apply border border-cizgi-koyu bg-yuzey text-murekkep hover:border-gul; }
+  /* Kart: 16 px köşe, yumuşak gölge, ince çizgi */
+  .kart { @apply rounded-2xl border border-cizgi bg-yuzey p-5 shadow-yumusak md:p-6; }
+  .giris { @apply min-h-12 w-full rounded-xl border border-cizgi-koyu bg-yuzey px-4 text-base text-murekkep placeholder:text-soluk/80 focus:border-gul; }
+  .etiket { @apply text-[13px] font-bold tracking-wide text-soluk uppercase; }
+  .sayi { @apply font-mono tabular-nums; }
+  /* Uzun metin sayfaları */
+  .metin { @apply mx-auto max-w-2xl px-4 py-8 md:py-12; }
+  .metin h2 { @apply mt-10 mb-2 text-xl font-extrabold; }
+  .metin h3 { @apply mt-6 mb-1 text-lg font-bold; }
+  .metin p, .metin ul, .metin ol { @apply mb-3; }
+  .metin ul { @apply list-disc pl-5 marker:text-ardic; }
+  .metin ol { @apply list-decimal pl-5 marker:font-mono marker:text-soluk; }
+  .metin a { @apply font-semibold text-gul underline decoration-cizgi-koyu underline-offset-4 hover:decoration-gul; }
+  .metin dt { @apply mt-5 font-bold; }
+  .metin dd { @apply mt-1; }
+}
+
+/* Yazdırma: .yazdirma ekranda görünür, kâğıtta gizlenir */
+@media print {
+  .yazdirma { display: none !important; }
+  body { background: #fff; font-size: 11pt; }
+  @page { size: A4; margin: 14mm; }
+}
+
+@keyframes giris { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.giris-anim { animation: giris 200ms var(--ease-yol) both; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

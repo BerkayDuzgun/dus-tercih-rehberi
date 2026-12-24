@@ -1,0 +1,70 @@
+# Diş Uzman Yolu – DUS tercih rehberi
+
+Diş Hekimliğinde Uzmanlık Eğitimi Giriş Sınavı (DUS) için ÖSYM'nin resmî belgelerine dayanan, bağımsız ve ücretsiz kadro ve tercih rehberi.
+Yayın adresi: https://disuzmanyolu.com
+
+Mobil öncelikli, tamamen statik bir Next.js sitesidir (Next 16 App Router, statik dışa aktarım, React 19, Tailwind 4, TypeScript strict). Cloudflare Pages'te yayımlanır.
+
+## Durum: Faz 0 (iskelet)
+
+| Faz | İçerik | Durum |
+|---|---|---|
+| 0 | İskelet, ortak altyapı, kimlik, kabuk, yasal sayfalar, manifest ve simgeler, robots, 404, reklam yerleri | tamam |
+| 1 | Veri: ÖSYM belgelerinin ayrıştırılması, doğrulama, bağımsız ikinci okuma | belgeler bekleniyor (`data/raw/`) |
+| 2 | Arayüz: arama, ayrıntı, puan hesaplama, tercih listesi ve paylaşım, karşılaştırma, rehber | Faz 1 sonrası |
+| 3 | Kalite: Lighthouse, axe, CLS, taşma, kullanıcı akışı | Faz 2 sonrası |
+
+Veri doğrulanana kadar `src/lib/site.ts` içindeki `VERI_HAZIR = false`'tur: bütün sayfalar `noindex` taşır, site haritası yalnız metin sayfalarını içerir, araç sayfaları ve menüde araç bağlantısı yoktur.
+
+## Kurallar
+
+- **Uydurma veri yok.** Yalnız ÖSYM, YÖK ve Resmî Gazete belgeleri. Bilinmeyen değer `null` olur, arayüzde “—” gösterilir. Başka sitelerin derlediği veri kullanılmaz.
+- ÖSYM doküman sunucusu otomatik indirmeyi engeller: belgeler elle indirilip `data/raw/` içine konur; betikler indirme denemez.
+- Kişisel bilgi (e-posta vb.) koda yazılmaz; iletişim adresi `NEXT_PUBLIC_CONTACT_EMAIL` ile gelir. Reklam kimlikleri yalnız ortam değişkeninden gelir.
+- Ortak altyapı dosyaları (`next.config.ts`, `postcss.config.mjs`, `public/_headers`, `scripts/postbuild.mjs`, `scripts/update-data.mjs`, `src/lib/urlDurum.ts`, `.gitattributes`) çalışma alanındaki `_ortak/dosyalar/` kaynağından `node _ortak/senkron.mjs` ile gelir; burada değiştirilmez.
+
+## Kurulum ve komutlar
+
+```bash
+npm ci
+npm run dev          # geliştirme sunucusu
+npm run typecheck    # tsc --noEmit
+npm test             # node:test birim testleri (tests/*.test.ts)
+npm run build        # out/ statik çıktı + postbuild (ads.txt, assetlinks.json koşullu)
+```
+
+Önizleme (reklam yerleri kesikli kutu): `NEXT_PUBLIC_SITE_URL=https://disuzmanyolu.com NEXT_PUBLIC_REKLAM_ONIZLEME=1 npm run build`.
+
+## Ortam değişkenleri
+
+`.env.example` dosyasına bakın. Cloudflare Pages'te: `NEXT_PUBLIC_SITE_URL=https://disuzmanyolu.com`, `NODE_VERSION=22`, `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_CONTACT_EMAIL` (iletisim@ alan adı). Play uygulaması için `ANDROID_PAKET` ve `ANDROID_SHA256` tanımlanınca `/.well-known/assetlinks.json` üretilir.
+
+## Görsel kimlik
+
+| | |
+|---|---|
+| Ton | resmî ama sıcak, okura “siz” |
+| Renk | marka bordo `#9D174D` (koyu `#831843`, açık gül zemin `#FBEAF0`), ardıç yeşili vurgu `#3F6212`, zemin `#FDF9F7`, mürekkep `#2B1D22`. Belirteçler yalnız `src/app/globals.css` `@theme` içinde; koyu tema sistem tercihine göre. |
+| Yazı | Nunito Sans (gövde ve başlık, gövde 17 px) + Space Mono (sayılar), `next/font` ile |
+| Kart | 16 px köşe (`.kart`), yumuşak gölge, ince çizgi; uzmanlık dalı rengi sol şeritte (`--color-dal-*`) |
+| Düğme | hap biçimi (`rounded-full`), en az 44 px |
+| Amblem | iki köklü azı dişi silueti ve tacın üzerinden yükselen ardıç yeşili yol (`src/components/BrandLogo.tsx`) |
+| localStorage | `dus:` öneki (şimdilik yalnız `dus:cerez`) |
+
+Kimlik görselleri `node scripts/kimlik.cjs` ile üretilir: `favicon.svg`, `favicon.ico` (16 ve 32 px), `favicon-48.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (amblem güvenli alanın içinde, yarıçap %35), `apple-touch-icon.png` (180), `kisayol-hesapla.png` ve `kisayol-tercihlerim.png` (96×96; manifest kısayolları sayfalar açılınca eklenir). Paylaşım görseli `public/og-v1.png` (1200×630, ad ve amblem ortadaki 630×630 karede) sitenin Nunito Sans yazı tipiyle tarayıcıda çizildi; değişirse adı `og-v2.png` olur (paylaşım önbellekleri eski adı tutar).
+
+## Reklam
+
+`src/components/AdSlot.tsx`: yer başına sabit yükseklik (CLS 0), betik yalnız çerez onayı “Kabul et” ise ve yer ekrana yaklaşınca yüklenir, dolmayan yer kapanır. Faz 0'da hiçbir sayfada reklam yeri yoktur (içerik sayfası yok); yerler Faz 2'de liste, sonuç, yan ve içerik konumlarına konur. AdSense panelinde otomatik reklamlar kapalı tutulmalıdır.
+
+## Çevrimdışı
+
+`src/pwa/sw.js` (derlemede `/sw.js` olarak sürüm damgasıyla yazılır): sayfalar önce ağdan (4 sn), olmazsa önbellekten, o da yoksa `/cevrimdisi/`. Faz 2'de veri JSON'u ve araç sayfaları kabuğa eklenir.
+
+## Veri
+
+Kaynaklar ve doğrulama yöntemi: [DATA_SOURCES.md](DATA_SOURCES.md).
+
+## Lisans
+
+Kaynak kod MIT. Resmî belgelerden alınan bilgilerin hakları ilgili kurumlara aittir.
