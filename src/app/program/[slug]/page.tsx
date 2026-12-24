@@ -5,6 +5,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { SayfaBandi } from "@/components/Kabuk";
 import { Ld, kirinti } from "@/components/Ld";
 import { ProgramIslem } from "@/components/ProgramIslem";
+import { Fragment } from "react";
 import { DONEMLER, DONEM_AD, TUR_AD, dalBul, puanTuruDal, puanYaz, slugla } from "@/lib/dus";
 import { metaAciklama, metaBaslik, programAdi } from "@/lib/meta";
 import { pageMeta } from "@/lib/site";
@@ -36,9 +37,11 @@ export default async function Sayfa({ params }: { params: Promise<{ slug: string
   const birlikte = DONEMLER.some((d) => p.sonuclar[d]?.birlikte);
   // Aynı ilde aynı daldaki diğer programlar
   const komsu = PROGRAMLAR.filter((x) => x !== p && x.dal === p.dal && x.il === p.il).slice(0, 8);
-  const kaynaklar = DONEMLER.flatMap((d) => (["kontenjan", "sonuc"] as const).flatMap((rol) => {
+  const ekVar = DONEMLER.some((d) => p.ek[d]);
+  const KAYNAK_AD = { kontenjan: "kontenjan tablosu", sonuc: "en küçük ve en büyük puanlar", ekKontenjan: "ek yerleştirme kontenjan tablosu", ekSonuc: "ek yerleştirme en küçük ve en büyük puanlar" } as const;
+  const kaynaklar = DONEMLER.flatMap((d) => (["kontenjan", "sonuc", "ekKontenjan", "ekSonuc"] as const).flatMap((rol) => {
     const b = belge(d, rol);
-    const sayfa = rol === "kontenjan" ? p.kontenjanlar[d]?.sayfa : p.sonuclar[d]?.sayfa;
+    const sayfa = { kontenjan: p.kontenjanlar[d]?.sayfa, sonuc: p.sonuclar[d]?.sayfa, ekKontenjan: p.ek[d]?.kontenjanSayfa, ekSonuc: p.ek[d]?.sayfa }[rol];
     return b && sayfa ? [{ d, rol, b, sayfa }] : [];
   }));
 
@@ -67,8 +70,10 @@ export default async function Sayfa({ params }: { params: Promise<{ slug: string
               <tbody>
                 {DONEMLER.map((d) => {
                   const s = p.sonuclar[d];
+                  const e = p.ek[d];
                   return (
-                    <tr key={d}>
+                    <Fragment key={d}>
+                    <tr>
                       <th scope="row">{DONEM_AD[d]}</th>
                       {s ? (
                         <>
@@ -84,6 +89,17 @@ export default async function Sayfa({ params }: { params: Promise<{ slug: string
                         </td>
                       )}
                     </tr>
+                    {e && (
+                      <tr className="border-l-4 border-l-ardic bg-ardic-acik/40">
+                        <th scope="row" className="font-semibold"><span className="text-ardic">{DONEM_AD[d]} ek yerleştirme</span><span className="block text-[13px] font-normal text-soluk">ayrı tur, taban sayılmaz</span></th>
+                        <td data-label="Ek kontenjan" className="sayi">{e.kontenjan}</td>
+                        <td data-label="Yerleşen" className="sayi">{e.yerlesen}{e.birlikte && <span aria-label=", birlikte yerleştirme"> ★</span>}</td>
+                        <td data-label="Boş" className="sayi">{e.bos}</td>
+                        <td data-label="En küçük" className="sayi">{e.enKucuk == null ? <span className="text-soluk">— yerleşen yok</span> : puanYaz(e.enKucuk)}</td>
+                        <td data-label="En büyük" className="sayi">{e.enBuyuk == null ? <span className="text-soluk">—</span> : puanYaz(e.enBuyuk)}</td>
+                      </tr>
+                    )}
+                    </Fragment>
                   );
                 })}
               </tbody>
@@ -91,7 +107,15 @@ export default async function Sayfa({ params }: { params: Promise<{ slug: string
           </div>
           <ul className="mt-3 space-y-1 text-[15px] text-soluk">
             {birlikte && <li>★ Yerleşen sayısı kontenjandan fazla: eşit puanlı adaylar birlikte yerleştirildi (puanı ve tercih sırası aynı olan adaylar, kılavuz md. 5.8).</li>}
-            <li>“— yerleşen yok”: belgede puan yerine “--” yazıyor; o dönem bu programa kimse yerleşmedi.</li>
+            {ekVar && (
+              <li>
+                <strong className="text-murekkep">Ek yerleştirme</strong> satırı ayrı bir turdur: ana yerleştirmeden sonra boş kalan
+                kontenjanlara, o dönem hiçbir programa yerleşmemiş adaylar arasından yapılır (başvuru kılavuzu böl. 7). Puanı az
+                adayın tercihiyle oluşur (çoğu zaman tek bir adayın puanıdır); bu yüzden ana yerleştirmenin en küçük puanı yerine kullanılmaz.{" "}
+                <Link href="/rehber/ek-tercih/" className={bag}>Ek tercih nasıl işler?</Link>
+              </li>
+            )}
+            {DONEMLER.some((d) => (p.sonuclar[d] && p.sonuclar[d].enKucuk == null) || (p.ek[d] && p.ek[d].enKucuk == null)) && <li>“— yerleşen yok”: belgede puan yerine “--” yazıyor; o dönem bu programa kimse yerleşmedi.</li>}
             {p.eslesmedi.length > 0 && <li>Gülhane&apos;de aynı dalda hem üniversite hem bakanlık kontenjanı var; 2025 belgelerinde kontenjan türü yazmadığı için hangi satırın bu programa ait olduğu bilinemez. Yanlış eşleştirme yapmamak için bu dönemler boş bırakıldı.</li>}
             <li>Bu bir tahmin değildir: yeni dönemde kontenjan ve aday sayısı değişince en küçük puan da değişir.</li>
           </ul>
@@ -135,7 +159,7 @@ export default async function Sayfa({ params }: { params: Promise<{ slug: string
           <ul className="mt-3 space-y-1.5 text-[15px]">
             {kaynaklar.map(({ d, rol, b, sayfa }) => (
               <li key={`${d}-${rol}`}>
-                <a href={`${b.adres}#page=${sayfa}`} className={bag} rel="noopener">{`ÖSYM ${DONEM_AD[d]} ${rol === "kontenjan" ? "kontenjan tablosu" : "en küçük ve en büyük puanlar"}`}</a>, sayfa {sayfa}
+                <a href={`${b.adres}#page=${sayfa}`} className={bag} rel="noopener">{`ÖSYM ${DONEM_AD[d]} ${KAYNAK_AD[rol]}`}</a>, sayfa {sayfa}
               </li>
             ))}
           </ul>

@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
   "DUS rehberi: puan, tercih ve takvim – Diş Uzman Yolu",
-  "DUS'ta K ve T puanı, 45 barajı ve 30 tercih, en küçük puan tablosunun okunuşu ve 2027-DUS takvimi; ÖSYM kılavuzundan, madde numarasıyla.",
+  "DUS'ta K ve T puanı, tercih sırası, ek tercih, özel koşullar, en küçük puan tablosu ve 2027 takvimi; ÖSYM kılavuzundan, madde numarasıyla.",
   "/rehber/",
 );
 

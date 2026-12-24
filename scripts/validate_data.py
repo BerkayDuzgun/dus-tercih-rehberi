@@ -42,31 +42,36 @@ for b in VERI["belgeler"]:
     denetle(gercek == beklenen.get(b["dosya"]) == b["sha256"], "SHA-256", b["dosya"])
     denetle(bool(b["adres"]) and b["adres"].startswith("https://dokuman.osym.gov.tr/"), "kaynak adres", b["dosya"])
 
-P = defaultdict(list)
-for r in VERI["programlar"]:
-    P[r["donem"]].append(r)
-S = defaultdict(list)
-for r in VERI["sonuclar"]:
-    S[r["donem"]].append(r)
+def grupla(liste):
+    g = defaultdict(list)
+    for r in liste:
+        g[r["donem"]].append(r)
+    return g
+
+
+P, S = grupla(VERI["programlar"]), grupla(VERI["sonuclar"])
+EP, ES = grupla(VERI["ekProgramlar"]), grupla(VERI["ekSonuclar"])
+TABLO = {"kontenjan": P, "sonuc": S, "ekKontenjan": EP, "ekSonuc": ES}
 
 # 2. Satır sayıları: belgedeki kod sayısıyla
 for b in VERI["belgeler"]:
-    if b["rol"] in ("kontenjan", "sonuc"):
-        n = len((P if b["rol"] == "kontenjan" else S)[b["donem"]])
+    if b["rol"] in TABLO:
+        n = len(TABLO[b["rol"]][b["donem"]])
         say = kod_say(b["dosya"])
         denetle(n == say, "satır sayısı", f"{b['dosya']}: json {n}, belge {say}")
         print(f"       {b['dosya']}: {n} satır (belgede {say} kod)")
 
 # 3. Tekrar eden kod yok
-for d, l in P.items():
-    c = Counter(r["kod"] for r in l)
-    denetle(max(c.values()) == 1, "tekrarlanan kod (kontenjan)", f"{d}: {[k for k, v in c.items() if v > 1]}")
-for d, l in S.items():
-    c = Counter((r["kod"], r["kontenjanTuru"]) for r in l)
-    denetle(max(c.values()) == 1, "tekrarlanan kod (sonuç)", f"{d}: {[k for k, v in c.items() if v > 1]}")
+for ek, (PP, SS) in (("", (P, S)), ("ek ", (EP, ES))):
+    for d, l in PP.items():
+        c = Counter(r["kod"] for r in l)
+        denetle(max(c.values()) == 1, f"tekrarlanan kod ({ek}kontenjan)", f"{d}: {[k for k, v in c.items() if v > 1]}")
+    for d, l in SS.items():
+        c = Counter((r["kod"], r["kontenjanTuru"]) for r in l)
+        denetle(max(c.values()) == 1, f"tekrarlanan kod ({ek}sonuç)", f"{d}: {[k for k, v in c.items() if v > 1]}")
 
-# 4. Sonuç satırı iç tutarlılığı
-for r in VERI["sonuclar"]:
+# 4. Sonuç satırı iç tutarlılığı (ana ve ek yerleştirme)
+for r in VERI["sonuclar"] + VERI["ekSonuclar"]:
     ad = f"{r['donem']} {r['kod']}"
     denetle(r["kontenjanTuru"] in ("Genel", "Yabancı Uyruklu"), "kontenjan türü", ad + f" {r['kontenjanTuru']}")
     denetle(None not in (r["kontenjan"], r["yerlesen"], r["bos"]), "sayılar dolu", ad)
@@ -85,9 +90,9 @@ for r in VERI["sonuclar"]:
         denetle(45 <= r["enKucuk"] <= r["enBuyuk"] <= 85, "puan aralığı 45–85, en küçük ≤ en büyük", ad + f" {r['enKucuk']}–{r['enBuyuk']}")
         denetle(r["yerlesen"] > 1 or r["enKucuk"] == r["enBuyuk"], "tek yerleşende en küçük = en büyük", ad)
 
-# 5. Kontenjan tablosu ↔ sonuç tablosu (aynı dönem): kod kümeleri, kontenjan sayısı ve dal
-for d, l in P.items():
-    sk = {(r["kod"], r["kontenjanTuru"]): r for r in S[d]}
+# 5. Kontenjan tablosu ↔ sonuç tablosu (aynı dönem): kod kümeleri, kontenjan sayısı ve dal (ana ve ek yerleştirme)
+for d, l, SS, notlar in [(d, l, S, "notlar") for d, l in P.items()] + [(d, l, ES, "ekNotlar") for d, l in EP.items()]:
+    sk = {(r["kod"], r["kontenjanTuru"]): r for r in SS[d]}
     denetle({r["kod"] for r in l} == {k for k, _ in sk}, "kod kümeleri eşit", d)
     for r in l:
         for alan, tur in (("genel", "Genel"), ("ybu", "Yabancı Uyruklu")):
@@ -99,12 +104,25 @@ for d, l in P.items():
         s = sk.get((r["kod"], "Genel")) or sk.get((r["kod"], "Yabancı Uyruklu"))
         denetle(s is not None and s["ad"].endswith("/" + r["dal"]), "dal adı iki tabloda aynı", f"{d} {r['kod']} {r['dal']}")
         denetle(r["puanTuru"] == ("T" if r["dal"] == "ORAL PATOLOJİ" else "K"), "puan türü (Oral Patoloji T, diğerleri K)", f"{d} {r['kod']}")
-        denetle(all(str(n) in VERI["donemler"][d].get("notlar", {}) for n in r["ozel"]), "özel koşul notu var", f"{d} {r['kod']} {r['ozel']}")
+        denetle(all(str(n) in VERI["donemler"][d].get(notlar, {}) for n in r["ozel"]), "özel koşul notu var", f"{d} {r['kod']} {r['ozel']}")
         denetle(all(r[a] for a in ("tur", "il", "kurum", "dal")), "metin alanları dolu", f"{d} {r['kod']}")
     top_k = sum((r["genel"] or 0) + (r["ybu"] or 0) for r in l)
-    top_s = sum(r["kontenjan"] for r in S[d])
+    top_s = sum(r["kontenjan"] for r in SS[d])
     denetle(top_k == top_s, "toplam kontenjan iki tabloda aynı", f"{d}: {top_k} / {top_s}")
-    print(f"       {d}: toplam kontenjan {top_k} (genel {sum(r['genel'] or 0 for r in l)}, yabancı uyruklu {sum(r['ybu'] or 0 for r in l)})")
+    print(f"       {d}{' ek' if notlar == 'ekNotlar' else ''}: toplam kontenjan {top_k} (genel {sum(r['genel'] or 0 for r in l)}, yabancı uyruklu {sum(r['ybu'] or 0 for r in l)})")
+
+# 5b. Ek yerleştirme kodu ana dönemle aynı programı mı gösteriyor? Aynı dönemin ana kontenjan tablosunda aynı kod;
+#     tür, kurum, dal, puan türü birebir, il boşluksuz aynı ("KAHRAMAN MARAŞ" / "KAHRAMANMARAŞ"). Ek notlar ana notlarla aynı metin.
+for d, l in EP.items():
+    ana = {r["kod"]: r for r in P[d]}
+    for r in l:
+        a = ana.get(r["kod"])
+        denetle(a is not None, "ek kodu ana dönemde var", f"{d} {r['kod']}")
+        if a:
+            denetle(all(a[k] == r[k] for k in ("tur", "kurum", "dal", "puanTuru")) and a["il"].replace(" ", "") == r["il"].replace(" ", ""),
+                    "ek kodu ana dönemle aynı program", f"{d} {r['kod']}")
+    for n, t in VERI["donemler"][d].get("ekNotlar", {}).items():
+        denetle(VERI["donemler"][d]["notlar"].get(n) == t, "ek özel koşul notu ana notla aynı", f"{d} Bk. {n}")
 
 # 6. Başvuru dönemi kontenjan planlaması (2026/2) ile tercih dönemi tablosu: bilgi amaçlı karşılaştırma
 with pdfplumber.open(HAM / "dus2026_2_basvuru_kontenjan.pdf") as pdf:

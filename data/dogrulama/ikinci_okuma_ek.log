@@ -1,0 +1,27 @@
+kontenjan sayfa 2
+kontenjan s0 sutun=9 satir=5
+  kodsuz satir (baslik?) ['Kodu', 'Tür', 'İl', 'Kurum', 'Uzmanlık Alanı', 'Puan Türü', 'Genel Kontenjan', 'Yabancı Uyruklu Kontenjanı', 'Özel Koşullar ve Açıklamalar*']
+  tablo disi 0 743.0 304.8 *Uzmanlık
+  tablo disi 0 743.0 362.7 Programları
+  tablo disi 0 743.0 428.4 ile
+  tablo disi 0 743.0 443.7 ilgili
+  tablo disi 0 743.0 467.1 Özel
+  tablo disi 0 743.0 494.9 Koşullar
+  tablo disi 0 743.0 541.5 ve
+  tablo disi 0 743.0 557.5 Açıklamalarını
+  tablo disi 0 743.0 636.8 mutlaka
+  tablo disi 0 743.0 682.1 okuyunuz.
+  tablo disi 0 743.0 963.6 1
+kontenjan s1 sutun=2 satir=4
+  9 sutun degil ['İÇİŞLERİ BAKANLIĞI', 'İçişleri Bakanlığı Jandarma Genel Komutanlığı']
+  9 sutun degil ['MSB', 'Türk Silahlı Kuvvetleri Mensupları']
+  9 sutun degil ['ÜNİ', 'Kadrosu Yükseköğretim Kurumu tarafından verilecek kontenjanlar']
+  9 sutun degil ['YBU', 'Yabancı Uyruklular için açılan kontenjanlar']
+  tablo disi 1 99.6 237.0 TANIM
+  tablo disi 1 99.6 273.0 ve
+  tablo disi 1 99.6 284.3 KISALTMALAR
+sonuc sayfa 1
+sonuc s0 sutun=8 satir=5
+  kodsuz satir (baslik?) ['Program Kodu', 'Program Adı', 'Kontenjan Türü', 'Kontenjan Sayısı', 'Yerleşen Aday Sayısı', 'Boş Kalan Kontenjan Sayısı', 'En Küçük Puan', 'En Büyük Puan']
+notlar ust=89.0 alt=771.9; disarida kalan: ['2']
+ekProgramlar 4 ekSonuclar 4 ekNotlar ['2', '4', '5', '6', '7', '8']

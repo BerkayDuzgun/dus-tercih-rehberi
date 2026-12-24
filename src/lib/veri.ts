@@ -9,13 +9,15 @@ import { DALLAR, DONEMLER, ilAdi, kurumAdi, kucuk, slugla, type DalKod, type Don
 
 type HamProgram = { donem: string; kod: string; tur: string; il: string; kurum: string; dal: string; puanTuru: string; genel: number | null; ybu: number | null; ozel: number[]; sayfa: number };
 type HamSonuc = { donem: string; kod: string; ad: string; kontenjanTuru: string; kontenjan: number; yerlesen: number; birlikte: boolean; bos: number; enKucuk: number | null; enBuyuk: number | null; sayfa: number };
-const V = JSON.parse(readFileSync(join(process.cwd(), "public/data/dus.json"), "utf8")) as { olusturuldu: string; donemler: Record<string, { ad: string; notlar?: Record<string, string> }>; programlar: HamProgram[]; sonuclar: HamSonuc[]; belgeler: { donem: string; rol: string; dosya: string; adres: string; sha256: string }[] };
+const V = JSON.parse(readFileSync(join(process.cwd(), "public/data/dus.json"), "utf8")) as { olusturuldu: string; donemler: Record<string, { ad: string; notlar?: Record<string, string>; ekNotlar?: Record<string, string> }>; programlar: HamProgram[]; sonuclar: HamSonuc[]; ekProgramlar: HamProgram[]; ekSonuclar: HamSonuc[]; belgeler: { donem: string; rol: string; dosya: string; adres: string; sha256: string }[] };
 
 export type Sonuc = { donem: Donem; kod: string; kontenjan: number; yerlesen: number; birlikte: boolean; bos: number; enKucuk: number | null; enBuyuk: number | null; sayfa: number };
 export type Kontenjan = { donem: Donem; kod: string; genel: number | null; ybu: number | null; ozel: { no: number; metin: string }[]; sayfa: number; puanTuru: string };
+/** Ek yerleştirme (başvuru kılavuzu böl. 7): ana yerleştirmeden sonra boş kalan kontenjanlar için ayrı bir tur. Taban sayılmaz. */
+export type EkSonuc = { donem: Donem; kod: string; kontenjan: number; yerlesen: number; birlikte: boolean; bos: number; enKucuk: number | null; enBuyuk: number | null; sayfa: number; kontenjanSayfa: number; ozel: { no: number; metin: string }[] };
 export type Program = {
   slug: string; anahtar: string; kurum: string; universite: string; il: string; ilHam: string; dal: DalKod; tur: TurKod; turHam: string; yabanci: boolean;
-  kontenjanlar: Partial<Record<Donem, Kontenjan>>; sonuclar: Partial<Record<Donem, Sonuc>>;
+  kontenjanlar: Partial<Record<Donem, Kontenjan>>; sonuclar: Partial<Record<Donem, Sonuc>>; ek: Partial<Record<Donem, EkSonuc>>;
   /** Eşleştirilemeyen dönemler: o dönemde bu ada birden çok satır düştü ya da kurum türü belgede yok (Gülhane) */
   eslesmedi: Donem[];
 };
@@ -68,7 +70,7 @@ function kur(): Program[] {
         const ak = adAnahtari(s.ad);
         p = {
           slug: "", anahtar: a, kurum: kurumAdi(k.kurum), universite: ak.uni, il: ilAdi(k.il), ilHam: k.il, dal: dalKod(k.dal), tur, turHam: k.tur, yabanci,
-          kontenjanlar: {}, sonuclar: {}, eslesmedi: [],
+          kontenjanlar: {}, sonuclar: {}, ek: {}, eslesmedi: [],
         };
         harita.set(a, p);
       }
@@ -89,6 +91,16 @@ function kur(): Program[] {
         if (kucuk(p.universite) === kucuk(ak.uni) && p.anahtar.includes("gülhane") && DALLAR.find((d) => d.kod === p.dal)!.belge === ak.dal && !p.sonuclar[donem] && !p.eslesmedi.includes(donem)) p.eslesmedi.push(donem);
     }
   }
+  // Ek yerleştirme: aynı dönemin ana kontenjan tablosundaki kodla birleşir. validate_data.py (5b) her ek kodun ana tabloda
+  // aynı tür/kurum/dal/puan türüyle bulunduğunu denetler; burada yine de bulunamazsa derleme durur.
+  for (const s of V.ekSonuclar) {
+    const donem = s.donem as Donem, yabanci = s.kontenjanTuru === "Yabancı Uyruklu";
+    const k = V.ekProgramlar.find((x) => x.donem === s.donem && x.kod === s.kod);
+    const p = [...harita.values()].find((x) => x.kontenjanlar[donem]?.kod === s.kod && x.yabanci === yabanci);
+    if (!p || !k) throw new Error(`ek yerleştirme eşleşmedi: ${s.donem} ${s.kod}`);
+    const notlar = V.donemler[donem]?.ekNotlar ?? {};
+    p.ek[donem] = { donem, kod: s.kod, kontenjan: s.kontenjan, yerlesen: s.yerlesen, birlikte: s.birlikte, bos: s.bos, enKucuk: s.enKucuk, enBuyuk: s.enBuyuk, sayfa: s.sayfa, kontenjanSayfa: k.sayfa, ozel: k.ozel.map((no) => ({ no, metin: notlar[String(no)] ?? "" })) };
+  }
   // Kalıcı adres: üniversite + fakülteye özgü ad + dal + (kurum türü) + (yabancı uyruklu)
   const liste = [...harita.values()];
   for (const p of liste) {
@@ -105,7 +117,7 @@ export const PROGRAM = new Map(PROGRAMLAR.map((p) => [p.slug, p]));
 export const VERI_TARIHI = V.olusturuldu;
 export const DONEM_ADI = (d: Donem) => V.donemler[d]?.ad ?? d;
 export const BELGELER = V.belgeler;
-export const belge = (donem: Donem, rol: "kontenjan" | "sonuc" | "kilavuz" | "tercih") => V.belgeler.find((b) => b.donem === donem && b.rol === rol);
+export const belge = (donem: Donem, rol: "kontenjan" | "sonuc" | "kilavuz" | "tercih" | "ekTercih" | "ekKontenjan" | "ekSonuc") => V.belgeler.find((b) => b.donem === donem && b.rol === rol);
 
 /** En yeni kontenjan tablosu (2026/2, yoksa 2026/1) */
 export const sonTablo = (p: Program) => (DONEMLER.map((d) => p.kontenjanlar[d]).find(Boolean))!;
@@ -133,3 +145,29 @@ export const IL_SAYFALARI = ILLER.filter((i) => i.programlar.length >= IL_SINIRI
 
 /** Dal sayfaları: en az 3 programı olan dallar (Oral Patoloji'de yalnız bir program var; o program kendi sayfasında) */
 export const DAL_SAYFALARI = DALLAR.map((d) => ({ ...d, programlar: PROGRAMLAR.filter((p) => p.dal === d.kod) })).filter((d) => d.programlar.length >= 3);
+
+/** Ek yerleştirme yapılan programlar (dönem ve en küçük puanla), rehber ve SSS için */
+export const EK_PROGRAMLAR = PROGRAMLAR.filter((p) => Object.keys(p.ek).length > 0);
+export const EK_DONEMLER = DONEMLER.filter((d) => V.ekSonuclar.some((s) => s.donem === d));
+
+/**
+ * Dal sayfasının dönem özeti; yalnız veriden, yorum yok.
+ * Toplamlar doğrudan belge satırlarından (dal adı sonuç belgesindeki "…/DAL" kısmı): eşleştirilemeyen Gülhane satırları da sayılır,
+ * bütün kontenjan türleri (genel, yabancı uyruklu, bakanlık) dahil. Ek yerleştirme dahil değil.
+ * Puan aralığı ve en yüksek/en düşük programlar yalnız üniversite genel kontenjanlarından (başka aday kümeleri karışmasın).
+ */
+export function dalDonemOzeti(dal: DalKod) {
+  const belgeAd = DALLAR.find((d) => d.kod === dal)!.belge;
+  return DONEMLER.map((donem) => {
+    const satir = V.sonuclar.filter((s) => s.donem === donem && s.ad.split("/").pop()!.trim() === belgeAd);
+    const kont = satir.reduce((t, s) => t + s.kontenjan, 0), yerlesen = satir.reduce((t, s) => t + s.yerlesen, 0), bos = satir.reduce((t, s) => t + s.bos, 0);
+    const genel = PROGRAMLAR.filter((p) => p.dal === dal && p.tur === "uni" && !p.yabanci && p.sonuclar[donem]?.enKucuk != null)
+      .map((p) => ({ p, e: p.sonuclar[donem]!.enKucuk! })).sort((a, b) => b.e - a.e);
+    return {
+      donem, satir: satir.length, kont, yerlesen, bos, bosOran: kont ? bos / kont : null,
+      yerlesenYok: satir.filter((s) => s.yerlesen === 0).length,
+      min: genel.length ? genel[genel.length - 1]!.e : null, max: genel.length ? genel[0]!.e : null,
+      enYuksek: genel.slice(0, 3), enDusuk: genel.slice(-3).reverse(),
+    };
+  });
+}

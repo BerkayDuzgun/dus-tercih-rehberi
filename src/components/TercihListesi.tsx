@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Link2, Printer, Share2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Link2, Printer, Share2, Trash2, TriangleAlert } from "lucide-react";
 import { puanFor, YonRozeti } from "@/components/ProgramKarti";
-import { DONEM_AD, TERCIH_SINIRI, TUR_AD, dalBul, puanYaz, type ProgramOzet } from "@/lib/dus";
+import { DONEM_AD, TERCIH_SINIRI, TUR_AD, dalBul, puanTuruDal, puanYaz, type ProgramOzet } from "@/lib/dus";
 import { useProgramlar } from "@/lib/istemciVeri";
-import { useListe, usePuan, yaz } from "@/lib/store";
+import { puanSayi, useListe, usePuan, yaz } from "@/lib/store";
+import { KESIN_DEGIL, uyarilar } from "@/lib/uyari";
 
 const ADRES = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** ?l=adres1,adres2 → geçerli, yinelenmeyen adresler (en çok 30) */
@@ -51,10 +52,14 @@ function Satir({ p, i, n, puan, komsu }: { p: ProgramOzet; i: number; n: number;
         <p className="text-[14px] font-bold text-soluk">{dal.ad} · {p.il}{p.t !== "uni" ? ` · ${TUR_AD[p.t]}` : ""}{p.y ? " · Yabancı uyruklu" : ""}</p>
         <Link prefetch={false} href={`/program/${p.s}/`} className="font-extrabold underline-offset-4 hover:text-gul hover:underline">{p.u}</Link>
         <p className="mt-1 text-[15px]">
-          En küçük puan {p.r ? `(${DONEM_AD[p.r.d]})` : ""}: <b className="sayi">{p.r ? (p.r.e == null ? "yerleşen yok" : puanYaz(p.r.e)) : "—"}</b>
+          En küçük {puanTuruDal(p.d)} puanı {p.r ? `(${DONEM_AD[p.r.d]})` : ""}: <b className="sayi">{p.r ? (p.r.e == null ? "yerleşen yok" : puanYaz(p.r.e)) : "—"}</b>
           <span className="text-soluk"> · Kontenjan ({DONEM_AD[p.kd]}): <span className="sayi">{p.k ?? "—"}</span></span>
         </p>
-        <div className="mt-1.5"><YonRozeti puan={puanFor(p, puan)} taban={p.r?.e ?? null} /></div>
+        <div className="mt-1.5">
+          {p.r?.e != null && puanFor(p, puan) == null
+            ? <p className="text-[14px] text-soluk">Karşılaştırma için {puanTuruDal(p.d)} puanınızı girin.</p>
+            : <YonRozeti puan={puanFor(p, puan)} taban={p.r?.e ?? null} />}
+        </div>
       </div>
       <div className="yazdirma flex shrink-0 flex-col gap-1 sm:flex-row sm:items-start">
         <button type="button" id={`tasi-y-${p.s}`} onClick={() => tasi(-1)} disabled={i === 0} className="dugme px-0" aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={20} aria-hidden="true" /></button>
@@ -62,6 +67,34 @@ function Satir({ p, i, n, puan, komsu }: { p: ProgramOzet; i: number; n: number;
         <button type="button" onClick={() => yaz("liste", liste.filter((x) => x !== p.s))} className="dugme px-0 text-gul" aria-label={`${i + 1}. tercihi listeden çıkar`}><Trash2 size={20} aria-hidden="true" /></button>
       </div>
     </li>
+  );
+}
+
+/** Kurallara dayalı uyarılar (src/lib/uyari.ts): kaynak madde ve "kesin değil" notuyla */
+function Uyarilar({ programlar, puan }: { programlar: ProgramOzet[]; puan: { K: string; T: string } }) {
+  const u = useMemo(() => uyarilar(programlar, { K: puanSayi(puan.K), T: puanSayi(puan.T) }), [programlar, puan]);
+  const puanYok = puanSayi(puan.K) == null && puanSayi(puan.T) == null;
+  if (!u.length && !puanYok) return null;
+  return (
+    <section aria-labelledby="uyari-baslik" className="kart mb-5 border-l-4 border-l-[#b45309]" data-testid="uyarilar">
+      <h2 id="uyari-baslik" className="flex items-center gap-2 text-lg font-extrabold"><TriangleAlert size={20} aria-hidden="true" className="text-[#b45309]" /> Listenizle ilgili uyarılar{u.length ? ` (${u.length})` : ""}</h2>
+      {puanYok && <p className="mt-2 text-[15px]">Puanınızı girmediniz; tabanla karşılaştırma ve sıra uyarıları için <Link href="/" className="font-semibold text-gul underline underline-offset-4">ana sayfada puanınızı yazın</Link>.</p>}
+      {u.length > 0 && (
+        <ul className="mt-3 space-y-3">
+          {u.map((x, i) => (
+            <li key={i} data-uyari={x.tur} className="text-[15px]">
+              <p className="font-bold">{x.baslik}</p>
+              <p className="mt-0.5">{x.metin}</p>
+              <p className="mt-0.5 text-[14px] text-soluk">Kaynak: {x.kaynak}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-3 border-t border-cizgi pt-2 text-[14px] text-soluk">
+        {KESIN_DEGIL}{" "}
+        {!puanYok && <>Puanınızı <Link href="/" className="inline-flex min-h-11 items-center font-semibold text-gul underline underline-offset-4">ana sayfada değiştirebilirsiniz</Link>.</>}
+      </p>
+    </section>
   );
 }
 
@@ -105,7 +138,7 @@ export function TercihListesi() {
   const puan = usePuan();
   const [kopya, setKopya] = useState("");
   const harita = useMemo(() => (Array.isArray(veri) ? new Map(veri.map((p) => [p.s, p])) : null), [veri]);
-  const programlar = harita ? liste.map((s) => harita.get(s)).filter((x): x is ProgramOzet => !!x) : [];
+  const programlar = useMemo(() => (harita ? liste.map((s) => harita.get(s)).filter((x): x is ProgramOzet => !!x) : []), [harita, liste]);
   const kayip = harita ? liste.length - programlar.length : 0;
   const paylas = async () => {
     const url = paylasimAdresi(programlar.map((p) => p.s));
@@ -133,6 +166,7 @@ export function TercihListesi() {
         </div>
       ) : (
         <>
+          {harita && <Uyarilar programlar={programlar} puan={puan} />}
           <p className="mb-3 font-semibold" data-testid="liste-sayisi"><span className="sayi">{liste.length}</span> / {TERCIH_SINIRI} tercih</p>
           <ol className="space-y-3">
             {programlar.map((p, i) => <Satir key={p.s} p={p} i={i} n={programlar.length} puan={puan} komsu={[programlar[i - 1]?.s, programlar[i + 1]?.s]} />)}

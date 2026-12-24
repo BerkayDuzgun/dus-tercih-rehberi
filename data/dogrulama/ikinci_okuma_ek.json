@@ -1,0 +1,114 @@
+{
+ "ekProgramlar": [
+  {
+   "donem": "2026-1",
+   "kod": "209400101",
+   "tur": "ÜNİ",
+   "il": "İSTANBUL",
+   "kurum": "İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ Diş Hekimliği Fakültesi",
+   "dal": "AĞIZ, DİŞ VE ÇENE CERRAHİSİ",
+   "puanTuru": "K",
+   "genel": 1,
+   "ybu": null,
+   "ozel": [
+    8
+   ]
+  },
+  {
+   "donem": "2026-1",
+   "kod": "106000136",
+   "tur": "ÜNİ",
+   "il": "KAHRAMANMARAŞ",
+   "kurum": "KAHRAMANMARAŞ SÜTÇÜ İMAM ÜNİVERSİTESİ Diş Hekimliği Fakültesi",
+   "dal": "RESTORATİF DİŞ TEDAVİSİ",
+   "puanTuru": "K",
+   "genel": 1,
+   "ybu": null,
+   "ozel": []
+  },
+  {
+   "donem": "2026-1",
+   "kod": "108700122",
+   "tur": "ÜNİ",
+   "il": "RİZE",
+   "kurum": "Recep Tayyip Erdoğan Üniversitesi Diş Hekimliği Fakültesi",
+   "dal": "ENDODONTİ",
+   "puanTuru": "K",
+   "genel": 1,
+   "ybu": null,
+   "ozel": []
+  },
+  {
+   "donem": "2026-1",
+   "kod": "109200108",
+   "tur": "ÜNİ",
+   "il": "ISPARTA",
+   "kurum": "Süleyman Demirel Üniversitesi Diş Hekimliği Fakültesi",
+   "dal": "AĞIZ, DİŞ VE ÇENE RADYOLOJİSİ",
+   "puanTuru": "K",
+   "genel": 1,
+   "ybu": null,
+   "ozel": []
+  }
+ ],
+ "ekSonuclar": [
+  {
+   "donem": "2026-1",
+   "kod": "209400101",
+   "ad": "İSTANBUL SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ/Diş Hekimliği Fakültesi/AĞIZ, DİŞ VE ÇENE CERRAHİSİ",
+   "kontenjanTuru": "Genel",
+   "kontenjan": 1,
+   "yerlesen": 1,
+   "birlikte": false,
+   "bos": 0,
+   "enKucuk": 62.98459,
+   "enBuyuk": 62.98459
+  },
+  {
+   "donem": "2026-1",
+   "kod": "106000136",
+   "ad": "KAHRAMANMARAŞ SÜTÇÜ İMAM ÜNİVERSİTESİ/Diş Hekimliği Fakültesi/RESTORATİF DİŞ TEDAVİSİ",
+   "kontenjanTuru": "Genel",
+   "kontenjan": 1,
+   "yerlesen": 1,
+   "birlikte": false,
+   "bos": 0,
+   "enKucuk": 62.05244,
+   "enBuyuk": 62.05244
+  },
+  {
+   "donem": "2026-1",
+   "kod": "108700122",
+   "ad": "RECEP TAYYİP ERDOĞAN ÜNİVERSİTESİ/Diş Hekimliği Fakültesi/ENDODONTİ",
+   "kontenjanTuru": "Genel",
+   "kontenjan": 1,
+   "yerlesen": 1,
+   "birlikte": false,
+   "bos": 0,
+   "enKucuk": 62.36853,
+   "enBuyuk": 62.36853
+  },
+  {
+   "donem": "2026-1",
+   "kod": "109200108",
+   "ad": "SÜLEYMAN DEMİREL ÜNİVERSİTESİ/Diş Hekimliği Fakültesi/AĞIZ, DİŞ VE ÇENE RADYOLOJİSİ",
+   "kontenjanTuru": "Genel",
+   "kontenjan": 1,
+   "yerlesen": 1,
+   "birlikte": false,
+   "bos": 0,
+   "enKucuk": 61.75113,
+   "enBuyuk": 61.75113
+  }
+ ],
+ "ekNotlar": {
+  "2026-1": {
+   "2": "Bu kontenjanları Milli Savunma Bakanlığından kimlik bilgileri bildirilen adaylar tercih edebileceklerdir. MSB tarafından kimlik bilgileri bildirilmeyen adayların tercihleri dikkate alınmayacak, yerleştirme işlemi yapılmayacaktır. Milli Savunma Bakanlığı (MSB) nam ve hesabına sınava girecek adaylar bağlı bulundukları Kuvvet Komutanlıklarının (Kara, Deniz ve Hava) yanı sıra diğer Kuvvet Komutanlıklarının kontenjanlarını da tercih edebileceklerdir. Ancak, aynı branşta kendi Kuvvet Komutanlığı dışında, diğer Kuvvet Komutanlığının da kontenjanı mevcut ise öncelikli olarak bağlı bulunduğu (kendi) Kuvvet Komutanlığı kontenjanını, daha sonra diğer Kuvvet Komutanlığının kontenjanını tercih edecektir. Bu kurala uyulmadığı takdirde adayın tercihi geçersiz sayılacaktır.",
+   "4": "İçişleri Bakanlığı ile Sağlık Bilimleri Üniversitesi arasındaki Eğitim-Öğretim ve İşbirliği Protokolü çerçevesinde bu kontenjanları, İçişleri Bakanlığından kimlik bilgileri bildirilen adaylar tercih edebileceklerdir. Bu kadrolar dışında tercih yapan personel için yerleştirme yapılmayacaktır. İçişleri Bakanlığı ile Sağlık Bilimleri Üniversitesi arasında imzalanan protokol gereği İçişleri Bakanlığı nam ve hesabına Sağlık Bilimleri Üniversitesinde açılan kontenjanlara yerleştirilenler eğitimlerine Sağlık Bilimleri Üniversitesi Gülhane Diş Hekimliği Fakültesi/Ankara’da devam edecektir.",
+   "5": "TSK mensubu personel sadece Sağlık Bilimleri Üniversitesi tarafından MSB nam ve hesabına açılan kontenjanları tercih edebilecektir. Bu kontenjanlar dışında tercih yapan personel için yerleştirme yapılmayacaktır.",
+   "6": "Milli Savunma Bakanlığı ile Sağlık Bilimleri Üniversitesi arasında imzalanan protokol gereğince, MSB nam ve hesabına Sağlık Bilimleri Üniversitesinde açılan diş hekimliğinde uzmanlık eğitimi kadrolarına yerleştirilen Türk Silahlı Kuvvetleri (TSK) mensubu uzmanlık öğrencileri eğitimlerine Sağlık Bilimleri Üniversitesi Gülhane Diş Hekimliği Fakültesi/Ankara’da devam edecektir.",
+   "7": "TSK mensupları için özel mevzuatındaki hükümler saklıdır.",
+   "8": "Bu üniversitenin Diş Hekimliği uzmanlık öğrencileri özel kanunlardaki hakları saklı kalmak kaydıyla (2547 sayılı Yükseköğretim Kanunu vb.) İş Kanunu ve 506 sayılı Sosyal Sigortalar Kanunu hükümlerine tabidir"
+  }
+ }
+}

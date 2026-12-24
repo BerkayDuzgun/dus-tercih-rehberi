@@ -38,3 +38,25 @@ test("program başlıkları ≤60 ve benzersiz, açıklamalar ≤155", () => {
   assert.equal(new Set(b).size, b.length, "yinelenen başlık");
   for (const p of PROGRAMLAR) { const d = metaAciklama(p); assert.ok(d.length <= 155, `${d.length}: ${d}`); }
 });
+
+test("ek yerleştirme: 2026/1'de 4 program, ana sonuçtan ayrı", async () => {
+  const { EK_PROGRAMLAR } = await import("../src/lib/veri");
+  assert.equal(EK_PROGRAMLAR.length, 4);
+  for (const p of EK_PROGRAMLAR) {
+    const e = p.ek["2026-1"]!;
+    assert.ok(e && p.kontenjanlar["2026-1"]?.kod === e.kod, "aynı dönem kodu");
+    assert.notEqual(p.sonuclar["2026-1"]!.enKucuk, e.enKucuk, "ana en küçük puan ek puanla değişmedi");
+  }
+});
+
+test("dal dönem özeti bütün belge satırlarını kapsar", async () => {
+  const { dalDonemOzeti } = await import("../src/lib/veri");
+  const { DALLAR, DONEMLER } = await import("../src/lib/dus");
+  const veri = JSON.parse((await import("node:fs")).readFileSync("public/data/dus.json", "utf8"));
+  const oz = DALLAR.map((d) => dalDonemOzeti(d.kod));
+  DONEMLER.forEach((donem, i) => {
+    const satir = veri.sonuclar.filter((s: { donem: string }) => s.donem === donem);
+    assert.equal(oz.reduce((t, o) => t + o[i]!.satir, 0), satir.length, donem);
+    assert.equal(oz.reduce((t, o) => t + o[i]!.kont, 0), satir.reduce((t: number, s: { kontenjan: number }) => t + s.kontenjan, 0), donem);
+  });
+});

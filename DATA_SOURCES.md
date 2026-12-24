@@ -15,6 +15,9 @@ Bütün veriler ÖSYM'nin yayımladığı resmî belgelerden alınır. Belgeler 
 | `dus2026_1_en_kucuk_buyuk.pdf` | 2026/1 | En küçük ve en büyük puanlar | sonuçlar | [ÖSYM](https://dokuman.osym.gov.tr/pdfdokuman/2026/DUSDONEM-1/TERCIH/minmax22062026.pdf) |
 | `dus2026_1_tercih_kilavuzu.pdf` | 2026/1 | Tercih kılavuzu, s. 2 özel koşullar | özel koşul notları | [ÖSYM](https://dokuman.osym.gov.tr/pdfdokuman/2026/DUSDONEM-1/TERCIH/tkilavuz_dus1d10062026.pdf) |
 | `dus2026_1_basvuru_kilavuzu.pdf` | 2026/1 | Başvuru kılavuzu | kurallar | [ÖSYM](https://dokuman.osym.gov.tr/pdfdokuman/2026/DUSDONEM-1/kilavuz_ds1d10032026.pdf) |
+| `dus2026_1_ek_kontenjan.pdf` | 2026/1 ek | Ek dönem uzmanlık öğrencisi kontenjanları (4 program) | ek yerleştirme: kontenjan, özel koşul | [ÖSYM](https://dokuman.osym.gov.tr/web/2026/7/2026-dus-1-donem-ek-uzmanlik-ogrencisi-kontenjanlari-24d7txep.pdf) |
+| `dus2026_1_ek_en_kucuk_buyuk.pdf` | 2026/1 ek | Ek yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar | ek yerleştirme sonuçları (taban sayılmaz) | [ÖSYM](https://dokuman.osym.gov.tr/web/2026/8/2026-dus-1donem-ek-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-genelyabanci-uyruklu-50gdmb-05090237.pdf) |
+| `dus2026_1_ek_tercih_kilavuzu.pdf` | 2026/1 ek | Ek tercih kılavuzu: s. 1 kurallar ve ücret, s. 2 özel koşullar | ek notlar, rehber | [ÖSYM](https://dokuman.osym.gov.tr/web/2026/7/2026-dus-1-donem-ek-tercih-kilavuzu-24q1z9bq.pdf) |
 | `dus2025_2_en_kucuk_buyuk.pdf` | 2025/2 | En küçük ve en büyük puanlar | eğilim | [ÖSYM](https://dokuman.osym.gov.tr/pdfdokuman/2025/DUSDONEM-2/TERCIH/dus2_minmax27112025.pdf) |
 | `dus2025_1_en_kucuk_buyuk.pdf` | 2025/1 | En küçük ve en büyük puanlar | eğilim | [ÖSYM](https://dokuman.osym.gov.tr/pdfdokuman/2025/DUSDONEM-1/TERCIH/minmax_ds1d04072025.pdf) |
 
@@ -42,6 +45,16 @@ Python 3 ve `pdfplumber` gerekir (`py -3 -m pip install --user pdfplumber`).
   - Tek istisna: Sağlık Bilimleri Üniversitesi Gülhane Diş Hekimliği Fakültesi'nde aynı ada hem bakanlık (İçişleri/MSB) hem üniversite kontenjanı düşebiliyor (2026/2'de 1, 2026/1'de 3, 2025/2'de 2, 2025/1'de 2 ad). 2026'da tür kontenjan tablosundan bilinir. 2025 belgelerinde tür sütunu olmadığından bu satırlar eğilimde eşleştirilmez.
 - **İl adı:** kontenjan tablosundaki hâliyle saklanır (ör. “Afyon”); arayüzde il süzgeci için eşlenir, kaynak değer değiştirilmez.
 - Başvuru dönemi planlaması (`dus2026_2_basvuru_kontenjan.pdf`, 428 satır, 895 kontenjan) ile tercih dönemi tablosu (430 satır, 897) arasındaki fark gerçektir: tercih tablosunda Niğde Ömer Halisdemir Üniversitesi'nin Ağız, Diş ve Çene Cerrahisi ve Periodontoloji programları (1'er kontenjan) planlamada yoktur. Tercih için esas olan, tercih dönemi tablosudur.
+
+## Ek yerleştirme (25.12.2026)
+
+- Ek belgeler `ekProgramlar`, `ekSonuclar` ve `donemler["2026-1"].ekNotlar` alanlarında, ana tablolardan **ayrı** tutulur; ana yerleştirmenin en küçük puanı (taban karşılaştırması) değişmez.
+- Ana tablolardaki denetimlerin hepsi ek tablolara da uygulanır (satır sayısı belgedeki kodla 4/4, kontenjan = yerleşen + boş, iki ek tablonun kod kümesi ve kontenjanları eşit, özel koşul notu var).
+- **Kod eşleşmesi:** ek yerleştirme kodları aynı dönemin (2026/1) ana kontenjan tablosundaki kodlarla aynı programı gösterir: 4 kodun dördü ana tabloda var; tür, kurum, dal ve puan türü birebir aynı, il yalnız yazımda farklı (“KAHRAMAN MARAŞ” / “KAHRAMANMARAŞ”). Bu yüzden ek satırlar dönem içi kodla bağlanır (`validate_data.py` 5b). Ek kılavuzdaki 6 özel koşul notu ana 2026/1 notlarıyla birebir aynı metin.
+- `validate_data.py`: **15166 GEÇTİ, 0 KALDI.**
+- Bağımsız ikinci okuma (`data/dogrulama/ikinci_okuma_ek.py`, ilk ayrıştırıcıyı görmeden): `node scripts/karsilastir.mjs data/dogrulama/ikinci_okuma.json data/dogrulama/ikinci_okuma_ek.json` → 4 ek program + 4 ek sonuç + 6 ek not dahil 25215 alan, **0 fark**.
+- 2026/1 ek yerleştirmedeki 4 programın dördünde ana yerleştirmede yerleşen = kontenjan, boş 0 idi: ek kontenjanlar yerleştirmeden sonra boşalmıştır (başvuru kılavuzu böl. 7'deki nedenler: atanmaya uygun olmama, süresinde kayıt yaptırmama). Belge nedeni program bazında vermez.
+- 2026/2 ek yerleştirme belgesi henüz yok (tercih kılavuzu: boş kontenjan kalırsa yapılacak, tarih ÖSYM'ce duyurulacak).
 
 ## Doğrulama sonuçları (24.12.2026)
 

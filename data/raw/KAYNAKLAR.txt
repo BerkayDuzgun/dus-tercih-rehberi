@@ -9,3 +9,6 @@ dus2026_2_kontenjan.pdf <- https://dokuman.osym.gov.tr/web/2026/12/2026-dus-2-do
 dus2026_2_en_kucuk_buyuk.pdf <- https://dokuman.osym.gov.tr/web/2026/12/2026-dus-2-donem-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-genelyabanci-uyruklu-s47uj0-24115153.pdf
 dus2025_1_en_kucuk_buyuk.pdf <- https://dokuman.osym.gov.tr/pdfdokuman/2025/DUSDONEM-1/TERCIH/minmax_ds1d04072025.pdf
 dus2025_2_en_kucuk_buyuk.pdf <- https://dokuman.osym.gov.tr/pdfdokuman/2025/DUSDONEM-2/TERCIH/dus2_minmax27112025.pdf
+dus2026_1_ek_tercih_kilavuzu.pdf <- https://dokuman.osym.gov.tr/web/2026/7/2026-dus-1-donem-ek-tercih-kilavuzu-24q1z9bq.pdf
+dus2026_1_ek_kontenjan.pdf <- https://dokuman.osym.gov.tr/web/2026/7/2026-dus-1-donem-ek-uzmanlik-ogrencisi-kontenjanlari-24d7txep.pdf
+dus2026_1_ek_en_kucuk_buyuk.pdf <- https://dokuman.osym.gov.tr/web/2026/8/2026-dus-1donem-ek-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-genelyabanci-uyruklu-50gdmb-05090237.pdf

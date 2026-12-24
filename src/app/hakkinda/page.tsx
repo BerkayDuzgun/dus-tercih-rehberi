@@ -4,7 +4,8 @@ import { DONEM_AD, type Donem } from "@/lib/dus";
 import { pageMeta } from "@/lib/site";
 import { BELGELER, PROGRAMLAR, VERI_TARIHI } from "@/lib/veri";
 
-const AD: Record<string, string> = { kilavuz: "Başvuru kılavuzu", tercih: "Tercih kılavuzu", kontenjan: "Kontenjan tablosu", sonuc: "En küçük ve en büyük puanlar" };
+const AD: Record<string, string> = { kilavuz: "Başvuru kılavuzu", tercih: "Tercih kılavuzu", kontenjan: "Kontenjan tablosu", sonuc: "En küçük ve en büyük puanlar",
+  ekTercih: "Ek tercih kılavuzu", ekKontenjan: "Ek yerleştirme kontenjan tablosu", ekSonuc: "Ek yerleştirme en küçük ve en büyük puanlar" };
 
 export const metadata = pageMeta(
   "Hakkında – Diş Uzman Yolu",

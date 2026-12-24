@@ -22,7 +22,10 @@ DONEMLER = {
     "2026-2": {"ad": "2026-DUS 2. Dönem", "kilavuz": "dus2026_2_basvuru_kilavuzu.pdf", "tercih": "dus2026_2_tercih_kilavuzu.pdf",
                "kontenjan": "dus2026_2_kontenjan.pdf", "sonuc": "dus2026_2_en_kucuk_buyuk.pdf"},
     "2026-1": {"ad": "2026-DUS 1. Dönem", "kilavuz": "dus2026_1_basvuru_kilavuzu.pdf", "tercih": "dus2026_1_tercih_kilavuzu.pdf",
-               "kontenjan": "dus2026_1_kontenjan.pdf", "sonuc": "dus2026_1_en_kucuk_buyuk.pdf"},
+               "kontenjan": "dus2026_1_kontenjan.pdf", "sonuc": "dus2026_1_en_kucuk_buyuk.pdf",
+               # Ek yerleştirme (başvuru kılavuzu böl. 7): ana yerleştirmeden sonra boş kalan kontenjanlar; ayrı tutulur
+               "ekTercih": "dus2026_1_ek_tercih_kilavuzu.pdf", "ekKontenjan": "dus2026_1_ek_kontenjan.pdf",
+               "ekSonuc": "dus2026_1_ek_en_kucuk_buyuk.pdf"},
     "2025-2": {"ad": "2025-DUS 2. Dönem", "sonuc": "dus2025_2_en_kucuk_buyuk.pdf"},
     "2025-1": {"ad": "2025-DUS 1. Dönem", "sonuc": "dus2025_1_en_kucuk_buyuk.pdf"},
 }
@@ -124,20 +127,26 @@ def kaynaklar():
 
 def main():
     adres = kaynaklar()
-    cikti = {"olusturuldu": date.today().isoformat(), "donemler": {}, "programlar": [], "sonuclar": [], "belgeler": []}
+    cikti = {"olusturuldu": date.today().isoformat(), "donemler": {}, "programlar": [], "sonuclar": [], "ekProgramlar": [], "ekSonuclar": [],
+             "belgeler": []}
     for donem, b in DONEMLER.items():
         d = {"ad": b["ad"]}
         if "kontenjan" in b:
             cikti["programlar"] += kontenjan_oku(donem, b["kontenjan"])
             d["notlar"] = notlar_oku(b["tercih"])
         cikti["sonuclar"] += sonuc_oku(donem, b["sonuc"])
+        if "ekKontenjan" in b:
+            cikti["ekProgramlar"] += kontenjan_oku(donem, b["ekKontenjan"])
+            cikti["ekSonuclar"] += sonuc_oku(donem, b["ekSonuc"])
+            d["ekNotlar"] = notlar_oku(b["ekTercih"])
         cikti["donemler"][donem] = d
-        for rol in ("kilavuz", "tercih", "kontenjan", "sonuc"):
+        for rol in ("kilavuz", "tercih", "kontenjan", "sonuc", "ekTercih", "ekKontenjan", "ekSonuc"):
             if rol in b:
                 cikti["belgeler"].append({"donem": donem, "rol": rol, "dosya": b[rol], "adres": adres.get(b[rol]), "sha256": ozet(b[rol])})
     CIKTI.parent.mkdir(parents=True, exist_ok=True)
     CIKTI.write_text(json.dumps(cikti, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{CIKTI.relative_to(KOK)}: {len(cikti['programlar'])} kontenjan satırı, {len(cikti['sonuclar'])} sonuç satırı, "
+          f"ek yerleştirme {len(cikti['ekProgramlar'])} kontenjan + {len(cikti['ekSonuclar'])} sonuç satırı, "
           + ", ".join(f"{k}: {len(v.get('notlar', {}))} not" for k, v in cikti["donemler"].items()))
 
 
