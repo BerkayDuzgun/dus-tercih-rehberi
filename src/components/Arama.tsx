@@ -14,8 +14,9 @@ type Durum = { q: string; dal: DalKod | ""; il: string; tur: Tur; sirala: Sirala
 export const VARSAYILAN: Durum = { q: "", dal: "", il: "", tur: "uni", sirala: "taban-azalan", uygun: false };
 const SIRALAR: Sirala[] = ["taban-azalan", "taban-artan", "ad"];
 const TURLER: Tur[] = ["", "uni", "kurum", "yu"];
-function adrestenOku(iller: string[]): Durum | null {
-  const a = new URLSearchParams(location.search);
+/** Sorgu dizgisinden durum (adres ya da oturum kaydı); arama parametresi yoksa null */
+export function adrestenOku(iller: string[], arama: string): Durum | null {
+  const a = new URLSearchParams(arama);
   if (![...a.keys()].some((k) => ["q", "dal", "il", "tur", "sira", "uygun"].includes(k))) return null;
   const dal = a.get("dal") ?? "", il = a.get("il") ?? "", tur = a.get("tur"), sira = a.get("sira");
   return {
@@ -27,7 +28,8 @@ function adrestenOku(iller: string[]): Durum | null {
     uygun: a.get("uygun") === "1",
   };
 }
-function adresYaz(d: Durum) {
+/** Durumdan sorgu dizgisi ("?" olmadan; varsayılanda boş) */
+export function sorguYaz(d: Durum) {
   const a = new URLSearchParams();
   if (d.q) a.set("q", d.q);
   if (d.dal) a.set("dal", d.dal);
@@ -35,9 +37,16 @@ function adresYaz(d: Durum) {
   if (d.tur !== VARSAYILAN.tur) a.set("tur", d.tur || "hepsi");
   if (d.sirala !== VARSAYILAN.sirala) a.set("sira", d.sirala);
   if (d.uygun) a.set("uygun", "1");
-  const s = a.toString();
+  return a.toString();
+}
+function adresYaz(d: Durum) {
+  const s = sorguYaz(d);
   return location.pathname + (s ? "?" + s : "") + location.hash;
 }
+/** Süzgeçler oturum içinde korunur: ana sayfaya adressiz dönünce sekmedeki son arama geri gelir (sekme kapanınca silinir) */
+const OTURUM = "dus:arama";
+const oturumOku = () => { try { return sessionStorage.getItem(OTURUM) ?? ""; } catch { return ""; } };
+const oturumYaz = (d: Durum) => { try { const s = sorguYaz(d); if (s) sessionStorage.setItem(OTURUM, s); else sessionStorage.removeItem(OTURUM); } catch { /* gizli mod */ } };
 const SAYFA = 24;
 const ara = aramaAnahtari;
 
@@ -79,8 +88,13 @@ export function Arama({ ilk, iller, toplam }: { ilk: ProgramOzet[]; iller: strin
   const [adet, setAdet] = useState(SAYFA);
   // Süzgeçler adreste durur: geri tuşuyla dönünce ve paylaşılan bağlantıda aynı liste gelir
   useEffect(() => {
-    const x = adrestenOku(iller);
-    if (x) { setD(x); setIstendi(true); }
+    const x = adrestenOku(iller, location.search) ?? adrestenOku(iller, oturumOku());
+    if (x) {
+      setD(x); setIstendi(true);
+      // Oturumdan geldiyse adres de aynı aramayı göstersin (paylaşım ve geri tuşu tutarlı)
+      if (!location.search) history.replaceState(history.state, "", adresYaz(x));
+      else oturumYaz(x); // paylaşılan bağlantıyla gelen arama da oturumda kalsın
+    }
   }, [iller]);
   const guncelle = (parca: Partial<Durum>) => {
     const yeni = { ...d, ...parca };
@@ -88,6 +102,7 @@ export function Arama({ ilk, iller, toplam }: { ilk: ProgramOzet[]; iller: strin
     setIstendi(true);
     if (!("sirala" in parca)) setAdet(SAYFA);
     history.replaceState(history.state, "", adresYaz(yeni));
+    oturumYaz(yeni);
   };
   const sorgu = useDeferredValue(q);
   const puanVar = puanSayi(puan.K) != null || puanSayi(puan.T) != null;
