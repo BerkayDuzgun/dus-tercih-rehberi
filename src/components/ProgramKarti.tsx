@@ -46,6 +46,7 @@ export function ProgramKarti({ p }: { p: ProgramOzet }) {
         {p.y && <Rozet>Yabancı uyruklu</Rozet>}
         {p.o && <Rozet>Özel koşul</Rozet>}
         {puanTuruDal(p.d) === "T" && <Rozet>T puanı</Rozet>}
+        {p.e && <Rozet>Ek yerleştirme sonucu var</Rozet>}
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[15px]">
         <div>

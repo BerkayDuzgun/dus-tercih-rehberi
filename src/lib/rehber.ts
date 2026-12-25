@@ -1,6 +1,8 @@
 /** Rehber yazılarının listesi. İçerik src/app/rehber/[slug]/ altındadır; her yazı kaynak belgeyi ve maddeyi gösterir. */
 export const REHBER_TARIHI = "2026-12-24";
 export const REHBER = [
+  { slug: "2027-dus-takvimi", baslik: "2027-DUS takvimi", kisa: "2027-DUS takvimi", ozet: "ÖSYM sınav takvimine göre 2027-DUS başvuru, geç başvuru, sınav ve sonuç tarihleri.",
+    aciklama: "2027-DUS başvuru, geç başvuru, sınav ve sonuç tarihleri; ÖSYM sınav takviminden, kaynağıyla.", tarih: "2026-12-24" },
   { slug: "tercih-sirasi", baslik: "DUS'ta tercih sırası nasıl çalışır?", kisa: "DUS'ta tercih sırası nasıl çalışır?", ozet: "Puan üstünlüğü ve tercih sırası: puanın yettiği ilk tercihe yerleşirsiniz. Sıralamada sık yapılan hatalar ve listenizdeki uyarıların anlamı.",
     aciklama: "DUS yerleştirmesinde puan üstünlüğü ve tercih sırası: kılavuz md. 5.2, 5.7 ve 5.8'e göre tercih listesi nasıl sıralanır, hangi hatalardan kaçınılır.", tarih: "2026-12-25" },
   { slug: "ek-tercih", baslik: "DUS ek tercih ve ek yerleştirme", kisa: "DUS ek tercih ve ek yerleştirme", ozet: "Ek yerleştirmeye kimler katılabilir, kontenjanlar neden boşalır, ücret ve kayıt süresi; 2026/1 ek yerleştirmenin sonuçları.",
@@ -13,7 +15,5 @@ export const REHBER = [
     aciklama: "DUS tercih kuralları: 45 puan barajı, en fazla 30 tercih, yabancı dil yeterliliği, genel ve yabancı uyruklu kontenjanlar, eşit puanda öncelik.", tarih: "2026-12-24" },
   { slug: "en-kucuk-puan-tablosu", baslik: "En küçük ve en büyük puan tablosu nasıl okunur?", kisa: "DUS en küçük puan tablosu nasıl okunur?", ozet: "Yerleşen, boş kontenjan, yıldızlı satırlar ve “--” işaretinin anlamı; program kodlarının dönemden döneme neden değiştiği.",
     aciklama: "ÖSYM'nin DUS en küçük ve en büyük puan tablosu nasıl okunur: yıldızlı satırlar, “--” işareti, boş kontenjan ve program kodları.", tarih: "2026-12-25" },
-  { slug: "2027-dus-takvimi", baslik: "2027-DUS takvimi", kisa: "2027-DUS takvimi", ozet: "ÖSYM sınav takvimine göre 2027-DUS başvuru, geç başvuru, sınav ve sonuç tarihleri.",
-    aciklama: "2027-DUS başvuru, geç başvuru, sınav ve sonuç tarihleri; ÖSYM sınav takviminden, kaynağıyla.", tarih: "2026-12-24" },
 ] as const;
 export type RehberSlug = (typeof REHBER)[number]["slug"];

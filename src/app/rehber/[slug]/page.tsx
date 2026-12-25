@@ -9,6 +9,7 @@ import { BARAJ, DALLAR, DONEM_AD, TERCIH_SINIRI, dalBul, puanYaz } from "@/lib/d
 import { REHBER, type RehberSlug } from "@/lib/rehber";
 import { BASLIK_SINIRI, EK, SITE, pageMeta, sigdir } from "@/lib/site";
 import { EK_PROGRAMLAR, PROGRAMLAR, belge, dalDonemOzeti } from "@/lib/veri";
+import { TAKVIM, adim, aralik, noktali } from "@/lib/takvim";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => REHBER.map((r) => ({ slug: r.slug }));
@@ -144,7 +145,7 @@ function Tablo() {
       </p>
       <dl>
         <dt>Program kodu</dt>
-        <dd>ÖSYM&apos;nin o dönemdeki kodu. Kodlar her dönem yeniden verilir: aynı kod başka bir dönemde başka bir programı gösterebilir. Bu sitede bu yüzden dönemler kodla değil, programın adı ve kontenjan türüyle eşleştirilir.</dd>
+        <dd>ÖSYM&apos;nin o dönemdeki kodu. Kodlar her dönemin tablosunda yeniden verilir: bir programın kodu aynı kalabilir ya da değişebilir; aynı kod başka bir dönemde başka bir programı da gösterebilir. Bu sitede bu yüzden dönemler kodla değil, programın adı ve kontenjan türüyle eşleştirilir.</dd>
         <dt>Program adı</dt>
         <dd>“ÜNİVERSİTE/Fakülte/DAL” biçiminde.</dd>
         <dt>Kontenjan türü</dt>
@@ -184,18 +185,13 @@ function Tablo() {
 }
 
 function Takvim() {
-  const satir = [
-    ["Başvuru", "07.09.2027 – 15.09.2027"],
-    ["Geç başvuru", "23.09.2027 (10.00–23.59)"],
-    ["Sınav", "24.10.2027"],
-    ["Sonuç", "18.11.2027"],
-  ];
+  const satir = TAKVIM.adimlar.map((a) => [a.ad, aralik(a)]);
   return (
     <>
-      <p>ÖSYM sınav takviminde 2027 için tek bir DUS oturumu yer alıyor. Tarihler şöyle:</p>
+      <p>ÖSYM sınav takviminde {TAKVIM.yil} için tek bir DUS oturumu yer alıyor. Tarihler şöyle:</p>
       <div tabIndex={0} role="region" aria-label="Tablo (yana kaydırılabilir)" className="my-4 overflow-x-auto rounded-2xl border border-cizgi bg-yuzey">
         <table className="w-full text-[15px]">
-          <caption className="sr-only">2027-DUS takvimi</caption>
+          <caption className="sr-only">{TAKVIM.sinav} takvimi</caption>
           <tbody>
             {satir.map(([a, t]) => (
               <tr key={a} className="border-b border-cizgi last:border-0"><th scope="row" className="px-3 py-2.5 text-left">{a}</th><td className="sayi px-3 py-2.5">{t}</td></tr>
@@ -203,10 +199,10 @@ function Takvim() {
           </tbody>
         </table>
       </div>
-      <Kaynak><a href="https://www.osym.gov.tr/" rel="noopener">ÖSYM sınav takvimi</a> (osym.gov.tr), 24.12.2026&apos;da okundu.</Kaynak>
+      <Kaynak><a href={TAKVIM.kaynak.url} rel="noopener">{TAKVIM.kaynak.ad}</a> (osym.gov.tr), okunma: {noktali(TAKVIM.kaynak.okundu)}.</Kaynak>
       <p>
         Tercih tarihleri ve kontenjan tablosu, sonuçlardan sonra ÖSYM&apos;nin tercih kılavuzuyla duyurulur; şu an yayımlanmış değildir. ÖSYM takvimi
-        değiştirebilir: başvurudan önce osym.gov.tr&apos;deki güncel takvime ve 2027-DUS başvuru kılavuzuna bakın.
+        değiştirebilir: başvurudan önce osym.gov.tr&apos;deki güncel takvime ve {TAKVIM.sinav} başvuru kılavuzuna bakın.
       </p>
       <p>
         Başvuru döneminde yabancı dil belgenizin geçerliliğini de denetleyin: beş yıllık süre, ilgili dönemin başvurusunun ilk gününe göre hesaplanır
@@ -457,6 +453,9 @@ export default async function Sayfa({ params }: { params: Promise<{ slug: string
         kirinti([["Ana sayfa", "/"], ["Rehber", "/rehber/"], [r.baslik, yol]]),
         { "@type": "Article", headline: r.baslik, description: r.aciklama, inLanguage: "tr", datePublished: r.tarih, dateModified: r.tarih,
           mainEntityOfPage: SITE.url + yol, author: { "@type": "Organization", name: SITE.name, url: SITE.url + "/" }, publisher: { "@type": "Organization", name: SITE.name, url: SITE.url + "/" } },
+        // Takvim yazısında Event: yalnız ad, tarih ve düzenleyen (yer ve saat belgede yok)
+        ...(r.slug === "2027-dus-takvimi" ? [{ "@type": "Event", name: TAKVIM.sinav, startDate: adim("sinav").bas,
+          organizer: { "@type": "Organization", name: "ÖSYM", url: "https://www.osym.gov.tr/" } }] : []),
       ] }} />
       <SayfaBandi etiket="Rehber" baslik={r.baslik} aciklama={r.ozet} />
       <article className="metin">

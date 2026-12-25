@@ -49,7 +49,7 @@ export default function Sayfa() {
         </ul>
         <h2>Dönemler nasıl eşleştiriliyor?</h2>
         <p>
-          ÖSYM program kodlarını her dönem yeniden verir; aynı kod başka bir dönemde başka bir programı gösterebilir. Bu yüzden bir programın geçmiş
+          ÖSYM program kodlarını her dönemin tablosunda yeniden verir; bir programın kodu aynı kalabilir, değişebilir, aynı kod başka bir dönemde başka bir programı da gösterebilir. Bu yüzden bir programın geçmiş
           dönemleri kodla değil, üniversite, fakülte, dal ve kontenjan türüyle (genel, yabancı uyruklu, bakanlık) eşleştirilir. Sayfa adresleri de
           koddan değil bu addan üretilir, böylece dönem değişince adres başka bir programa gitmez. Güvenle eşleştirilemeyen satırlar (2025 belgelerinde
           kontenjan türü yazmayan Gülhane satırları) eşleştirilmez ve sayfada “önceki dönemle eşleştirilemedi” yazar.

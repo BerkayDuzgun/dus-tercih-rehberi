@@ -82,3 +82,29 @@ test("iddialı liste: hiçbir tercihte puan açıkça üstünde değil", () => {
   assert.ok(!turler([p("a", 64)], K(null)).includes("iddiali"), "puan yoksa karşılaştırma yok");
   assert.ok(!turler([p("a", 64)], K(44)).includes("iddiali"), "baraj altında iddialı uyarısı yok (baraj uyarısı yeter)");
 });
+
+// Yenileme 19 (taze göz bulgusu): puan hiçbir programa yetmiyorsa "iddialı" demek ve var olmayan programı önermek yanıltıcı
+test("hepsi tabanın altında: 'yetmiyor'; bütün listede yeten genel program yoksa ekleme önerilmez", () => {
+  const tum = [p("a", 64), p("b", 61.782), p("yu", 50, { y: true }), p("msb", 50, { t: "msb" })];
+  const u = uyarilar([p("a", 64), p("b", 61.782)], K(58), tum);
+  const y = u.find((x) => x.tur === "yetmiyor");
+  assert.ok(y);
+  assert.ok(!u.some((x) => x.tur === "iddiali"));
+  assert.match(y.metin, /en yakını 3,78 puan uzakta/);
+  assert.match(y.metin, /açıkça yettiği genel kontenjanlı program yok; en düşük en küçük K puanı 61,782\./);
+  assert.doesNotMatch(y.metin, /ekleyebilirsiniz/);
+});
+
+test("hepsi altında ama başka yeten genel program var: sayısıyla ekleme önerilir", () => {
+  const tum = [p("a", 64), p("c", 55), p("d", 50), p("e", 57.8)];
+  const y = uyarilar([p("a", 64)], K(58), tum).find((x) => x.tur === "yetmiyor");
+  assert.ok(y);
+  assert.match(y.metin, /açıkça yettiği 2 genel kontenjanlı program \(K\) var/);
+});
+
+test("son dönemde kadro yok: eski dönem uyarısı", () => {
+  const u = uyarilar([p("a", 60), p("eski", 59, { kd: "2026-1" })], K(63)).find((x) => x.tur === "kadro-yok");
+  assert.ok(u);
+  assert.deepEqual(u.sira, [2]);
+  assert.match(u.baslik, /2026\/2 döneminde kadro açılmamış/);
+});

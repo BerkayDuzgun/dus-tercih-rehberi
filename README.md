@@ -5,7 +5,7 @@ Yayın adresi: https://disuzmanyolu.com
 
 Mobil öncelikli, tamamen statik bir Next.js sitesidir (Next 16 App Router, statik dışa aktarım, React 19, Tailwind 4, TypeScript strict). Cloudflare Pages'te yayımlanır.
 
-## Durum: Yenileme 18 (derinleşme)
+## Durum: Yenileme 19 (takvim verisi, yapısal veri denetimi)
 
 | Faz | İçerik | Durum |
 |---|---|---|
@@ -14,6 +14,7 @@ Mobil öncelikli, tamamen statik bir Next.js sitesidir (Next 16 App Router, stat
 | 2 | Arayüz: arama, ayrıntı, puan hesaplama, tercih listesi ve paylaşım, karşılaştırma, rehber | tamam |
 | 3 | Kalite: Lighthouse, axe, CLS, taşma, kullanıcı akışı, Play görselleri | tamam |
 | Y18 | 2026/1 ek yerleştirme verisi (ayrı satır), tercih listesi uyarıları (`src/lib/uyari.ts`), dal sayfalarında dört dönem özeti, 3 yeni rehber yazısı, SSS | tamam |
+| Y19 | 2027-DUS takvimi tek veri dosyasından (`src/veri/takvim.json`, ham ÖSYM sayfasına karşı birim testli), takvim yazısında JSON-LD `Event` (ad, tarih, ÖSYM); `tests/jsonld.test.ts` derleme çıktısındaki bütün JSON-LD'yi denetler (geçerli JSON, `@context`, BreadcrumbList sırası ve canonical, site içi adresler, `aggregateRating`/`review` yok, FAQPage metni sayfada aynen var) | tamam |
 
 `src/lib/site.ts` içindeki `VERI_HAZIR` artık `true`: site dizinlenebilir. `false` yapılırsa bütün sayfalar `noindex` olur.
 
@@ -40,7 +41,7 @@ Mobil öncelikli, tamamen statik bir Next.js sitesidir (Next 16 App Router, stat
 npm ci
 npm run dev          # geliştirme sunucusu
 npm run typecheck    # tsc --noEmit
-npm test             # node:test birim testleri (tests/*.test.ts)
+npm test             # node:test birim testleri (tests/*.test.ts); jsonld.test.ts için önce npm run build (out/ yoksa atlanır)
 npm run build        # out/ statik çıktı + postbuild (ads.txt, assetlinks.json koşullu)
 ```
 

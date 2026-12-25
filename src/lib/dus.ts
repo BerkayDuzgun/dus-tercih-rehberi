@@ -83,6 +83,8 @@ export type ProgramOzet = {
   o: boolean; // özel koşul var
   /** DONEMLER sırasıyla en küçük puan: sayı; null = o dönem yerleşen yok; 0 = o dönemin belgesinde yok ya da eşleştirilemedi */
   g: (number | null)[];
+  /** ek yerleştirme sonucu olan program (yalnız varsa yazılır) */
+  e?: 1;
 };
 
 /** Türkçe karşılaştırıcı bir kez kurulur (localeCompare her çağrıda yenisini kurar, yavaştır) */
@@ -96,3 +98,9 @@ export function sirala(liste: ProgramOzet[], tur: "taban-azalan" | "taban-artan"
     return (tur === "taban-azalan" ? y - x : x - y) || (a.s < b.s ? -1 : a.s > b.s ? 1 : 0);
   });
 }
+
+/**
+ * Arama anahtarı: Türkçe büyük/küçük harf, şapka ve Türkçe harf farkını yok sayar ("saglik" → "Sağlık").
+ * ı ayrıştırmayla (NFD) i'ye dönmez, ayrıca çevrilir.
+ */
+export const aramaAnahtari = (s: string) => kucuk(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");

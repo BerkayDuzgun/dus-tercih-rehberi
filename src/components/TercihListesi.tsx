@@ -71,8 +71,8 @@ function Satir({ p, i, n, puan, komsu }: { p: ProgramOzet; i: number; n: number;
 }
 
 /** Kurallara dayalı uyarılar (src/lib/uyari.ts): kaynak madde ve "kesin değil" notuyla */
-function Uyarilar({ programlar, puan }: { programlar: ProgramOzet[]; puan: { K: string; T: string } }) {
-  const u = useMemo(() => uyarilar(programlar, { K: puanSayi(puan.K), T: puanSayi(puan.T) }), [programlar, puan]);
+function Uyarilar({ programlar, puan, tum }: { programlar: ProgramOzet[]; puan: { K: string; T: string }; tum: ProgramOzet[] }) {
+  const u = useMemo(() => uyarilar(programlar, { K: puanSayi(puan.K), T: puanSayi(puan.T) }, tum), [programlar, puan, tum]);
   const puanYok = puanSayi(puan.K) == null && puanSayi(puan.T) == null;
   if (!u.length && !puanYok) return null;
   return (
@@ -166,7 +166,7 @@ export function TercihListesi() {
         </div>
       ) : (
         <>
-          {harita && <Uyarilar programlar={programlar} puan={puan} />}
+          {harita && Array.isArray(veri) && <Uyarilar programlar={programlar} puan={puan} tum={veri} />}
           <p className="mb-3 font-semibold" data-testid="liste-sayisi"><span className="sayi">{liste.length}</span> / {TERCIH_SINIRI} tercih</p>
           <ol className="space-y-3">
             {programlar.map((p, i) => <Satir key={p.s} p={p} i={i} n={programlar.length} puan={puan} komsu={[programlar[i - 1]?.s, programlar[i + 1]?.s]} />)}

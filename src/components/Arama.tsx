@@ -3,7 +3,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { AdSlot } from "@/components/AdSlot";
 import { ProgramKarti, puanFor } from "@/components/ProgramKarti";
-import { BARAJ, DALLAR, SINIR_PAYI, TUR_AD, kucuk, puanYaz, sirala as siralaListe, yon, type DalKod, type ProgramOzet, type TurKod } from "@/lib/dus";
+import { BARAJ, DALLAR, SINIR_PAYI, TUR_AD, aramaAnahtari, puanYaz, sirala as siralaListe, yon, type DalKod, type ProgramOzet, type TurKod } from "@/lib/dus";
 import { useProgramlar } from "@/lib/istemciVeri";
 import { puanSayi, usePuan, yaz } from "@/lib/store";
 
@@ -39,8 +39,7 @@ function adresYaz(d: Durum) {
   return location.pathname + (s ? "?" + s : "") + location.hash;
 }
 const SAYFA = 24;
-/** Türkçe büyük/küçük harf ve şapka farkını yok sayan arama anahtarı */
-const ara = (s: string) => kucuk(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const ara = aramaAnahtari;
 
 /** Puan girişi: K ve T ayrı; programın dalına göre doğru olan kullanılır */
 function PuanAlani({ onIlgi }: { onIlgi: () => void }) {
@@ -190,7 +189,7 @@ export function Arama({ ilk, iller, toplam }: { ilk: ProgramOzet[]; iller: strin
               <input type="checkbox" checked={uygun && puanVar} disabled={!puanVar} onChange={(e) => guncelle({ uygun: e.target.checked })} className="size-5" />
               Yalnız puanımın yettiği ya da sınırda olanlar
             </label>
-            {!puanVar && <span className="text-[14px] text-soluk">(önce puanınızı yazın)</span>}
+            {!puanVar && <span className="text-[14px] text-soluk">({puan.K.trim() || puan.T.trim() ? "önce geçerli bir puan yazın" : "önce puanınızı yazın"})</span>}
             <p id="ara-tur-not" className="w-full text-[14px] text-soluk">
               Yabancı uyruklu kontenjanları yalnız yabancı uyruklu adaylar, bakanlık kontenjanlarını yalnız o bakanlığın bildirdiği personel tercih edebilir (kılavuz md. 5.7, 5.10, 5.11).
             </p>

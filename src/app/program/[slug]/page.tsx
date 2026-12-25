@@ -147,7 +147,7 @@ export default async function Sayfa({ params }: { params: Promise<{ slug: string
             })}
           </div>
           <p className="mt-3 text-[15px] text-soluk">
-            Program kodu her dönem yeniden verilir; tercih yaparken o dönemin ÖSYM kontenjan tablosundaki kodu kullanın.
+            Program kodu dönemden döneme değişebilir (aynı da kalabilir); tercih yaparken o dönemin ÖSYM kontenjan tablosundaki kodu kullanın.
             2027 kontenjanları henüz yayımlanmadı.
           </p>
         </section>

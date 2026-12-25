@@ -15,9 +15,12 @@ export default function Sayfa() {
       <SayfaBandi etiket="Rehber" baslik="DUS rehberi" aciklama="Her yazı ÖSYM kılavuzundaki ilgili maddeyi ve belgenin bağlantısını gösterir." />
       <ul className="mx-auto grid max-w-3xl gap-4 px-4 py-8">
         {REHBER.map((r) => (
-          <li key={r.slug} className="kart">
-            <h2 className="text-lg font-extrabold"><Link href={`/rehber/${r.slug}/`} className="hover:text-gul hover:underline">{r.baslik}</Link></h2>
-            <p className="mt-1 text-soluk">{r.ozet}</p>
+          <li key={r.slug}>
+            {/* Bütün kart dokunulabilir: yalnız başlık satırı küçük bir hedef olurdu */}
+            <Link href={`/rehber/${r.slug}/`} className="kart group block hover:border-gul">
+              <h2 className="text-lg font-extrabold group-hover:text-gul group-hover:underline">{r.baslik}</h2>
+              <p className="mt-1 text-soluk">{r.ozet}</p>
+            </Link>
           </li>
         ))}
       </ul>

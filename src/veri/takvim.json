@@ -1,0 +1,16 @@
+{
+  "yil": 2027,
+  "sinav": "2027-DUS",
+  "kaynak": {
+    "ad": "ÖSYM sınav takvimi",
+    "url": "https://www.osym.gov.tr/TR,8797/takvim.html",
+    "dosya": "data/raw/osym_sinav_takvimi_20261224.html",
+    "okundu": "2026-12-24"
+  },
+  "adimlar": [
+    { "id": "basvuru", "ad": "Başvuru", "etiket": "Başvuru Tarihi:", "bas": "2027-09-07", "bit": "2027-09-15" },
+    { "id": "gec", "ad": "Geç başvuru", "etiket": "Geç Başvuru Tarihi:", "bas": "2027-09-23T10:00", "bit": "2027-09-23T23:59" },
+    { "id": "sinav", "ad": "Sınav", "etiket": "Sınav Tarihi:", "bas": "2027-10-24", "bit": null },
+    { "id": "sonuc", "ad": "Sonuç", "etiket": "Sonuç Tarihi:", "bas": "2027-11-18", "bit": null }
+  ]
+}

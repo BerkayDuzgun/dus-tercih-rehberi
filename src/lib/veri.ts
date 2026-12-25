@@ -132,6 +132,7 @@ export function ozet(p: Program): ProgramOzet {
     r: r ? { e: r.enKucuk, b: r.enBuyuk, n: r.yerlesen, c: r.kontenjan, x: r.birlikte, d: r.donem } : null,
     o: k.ozel.length > 0,
     g: DONEMLER.map((d) => { const s = p.sonuclar[d]; return s ? s.enKucuk : 0; }),
+    ...(Object.keys(p.ek).length ? { e: 1 as const } : {}),
   };
 }
 /** Hiçbir dönemde puan oluşmamış program sayfası ince içeriktir: noindex, site haritasında yok */
