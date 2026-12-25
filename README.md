@@ -5,7 +5,7 @@ Yayın adresi: https://disuzmanyolu.com
 
 Mobil öncelikli, tamamen statik bir Next.js sitesidir (Next 16 App Router, statik dışa aktarım, React 19, Tailwind 4, TypeScript strict). Cloudflare Pages'te yayımlanır.
 
-## Durum: Yenileme 19 (takvim verisi, yapısal veri denetimi)
+## Durum: Yenileme 20 (başlık denetimi, iç bağlantılar, yazdırılabilir ve paylaşılabilir liste)
 
 | Faz | İçerik | Durum |
 |---|---|---|
@@ -15,6 +15,7 @@ Mobil öncelikli, tamamen statik bir Next.js sitesidir (Next 16 App Router, stat
 | 3 | Kalite: Lighthouse, axe, CLS, taşma, kullanıcı akışı, Play görselleri | tamam |
 | Y18 | 2026/1 ek yerleştirme verisi (ayrı satır), tercih listesi uyarıları (`src/lib/uyari.ts`), dal sayfalarında dört dönem özeti, 3 yeni rehber yazısı, SSS | tamam |
 | Y19 | 2027-DUS takvimi tek veri dosyasından (`src/veri/takvim.json`, ham ÖSYM sayfasına karşı birim testli), takvim yazısında JSON-LD `Event` (ad, tarih, ÖSYM); `tests/jsonld.test.ts` derleme çıktısındaki bütün JSON-LD'yi denetler (geçerli JSON, `@context`, BreadcrumbList sırası ve canonical, site içi adresler, `aggregateRating`/`review` yok, FAQPage metni sayfada aynen var) | tamam |
+| Y20 | `tests/e2e/baslik.mjs` (320–1280 px, iki tema: menü öğesi tek satır, ≥44 px, logo kesilmez, taşma yok); program sayfasında veriden "İlgili sayfalar" (`src/lib/ilgili.ts`: aynı kurum, aynı ilde aynı dal, başka illerde en küçük puanı yakın aynı dal; en çok 8, belirlenimci, birim testli); paylaşım bağlantısı 6 karakterlik kısa kodlarla `?k=` (`src/lib/paylasim.ts`, eski `?l=` okunur), kâğıtta site adı, tarih, kaynak ve "kesin değil" notu, koyu temada da açık kâğıt (`tests/e2e/yazdir.mjs`); takvimde haftanın günü; ana sayfada program sayılarının açıklaması | tamam |
 
 `src/lib/site.ts` içindeki `VERI_HAZIR` artık `true`: site dizinlenebilir. `false` yapılırsa bütün sayfalar `noindex` olur.
 
@@ -42,6 +43,7 @@ npm ci
 npm run dev          # geliştirme sunucusu
 npm run typecheck    # tsc --noEmit
 npm test             # node:test birim testleri (tests/*.test.ts); jsonld.test.ts için önce npm run build (out/ yoksa atlanır)
+npm run test:baslik   # başlık/menü/alt bilgi: 320–1280 px, iki tema; tek satır, ≥44 px, logo kesilmez, taşma yok (önce build; Edge + playwright-core, PLAYWRIGHT_MODULLER)
 npm run build        # out/ statik çıktı + postbuild (ads.txt, assetlinks.json koşullu)
 ```
 

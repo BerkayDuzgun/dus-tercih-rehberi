@@ -27,7 +27,7 @@ export default function Sayfa() {
           <p className="text-[13px] font-bold tracking-wide text-gul uppercase">DUS tercih rehberi</p>
           <h1 className="mt-1.5 max-w-3xl text-[2rem] leading-tight font-extrabold md:text-5xl">Uzmanlık tercihinizi resmî verilerle planlayın</h1>
           <p className="mt-3 max-w-2xl text-lg text-soluk">
-            {DONEM_AD[SON_DONEM]} döneminde {acik} programda uzmanlık öğrencisi kadrosu açıldı. Kadroları dala ve ile göre arayın,
+            {DONEM_AD[SON_DONEM]} döneminde {acik} programda uzmanlık öğrencisi kadrosu açıldı; aramada son dört dönemin {genel.length} genel kontenjan programı var. Kadroları dala ve ile göre arayın,
             ÖSYM&apos;nin açıkladığı en küçük puanları kendi puanınızla karşılaştırın, tercih listenizi taslak olarak hazırlayın.
           </p>
         </div>

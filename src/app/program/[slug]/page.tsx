@@ -9,7 +9,8 @@ import { Fragment } from "react";
 import { DONEMLER, DONEM_AD, TUR_AD, dalBul, puanTuruDal, puanYaz, slugla } from "@/lib/dus";
 import { metaAciklama, metaBaslik, programAdi } from "@/lib/meta";
 import { pageMeta } from "@/lib/site";
-import { DAL_SAYFALARI, IL_SAYFALARI, PROGRAM, PROGRAMLAR, belge, ince, kontenjanSayi, sonSonuc } from "@/lib/veri";
+import { DAL_SAYFALARI, IL_SAYFALARI, PROGRAM, PROGRAMLAR, belge, ince, kontenjanSayi, sonSonuc, type Program } from "@/lib/veri";
+import { ilgiliProgramlar, type IlgiliAday } from "@/lib/ilgili";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -23,6 +24,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return ince(p) ? { ...m, robots: { index: false, follow: true } } : m;
 }
 
+/** İlgili bağlantı seçimi için bütün programların dar özeti (derlemede bir kez) */
+const ADAYLAR: IlgiliAday[] = PROGRAMLAR.map((x) => {
+  const r = sonSonuc(x);
+  return { slug: x.slug, kurum: x.kurum, il: x.il, dal: x.dal, yabanci: x.yabanci, son: r ? { donem: r.donem, enKucuk: r.enKucuk } : null, dizinde: !ince(x) };
+});
+const ADAY = new Map(ADAYLAR.map((a) => [a.slug, a]));
+
 const bag = "font-semibold text-gul underline decoration-cizgi-koyu underline-offset-4 hover:decoration-gul";
 
 export default async function Sayfa({ params }: { params: Promise<{ slug: string }> }) {
@@ -35,8 +43,13 @@ export default async function Sayfa({ params }: { params: Promise<{ slug: string
   const ilSayfa = IL_SAYFALARI.find((i) => i.ad === p.il);
   const tablolar = DONEMLER.filter((d) => p.kontenjanlar[d]);
   const birlikte = DONEMLER.some((d) => p.sonuclar[d]?.birlikte);
-  // Aynı ilde aynı daldaki diğer programlar
-  const komsu = PROGRAMLAR.filter((x) => x !== p && x.dal === p.dal && x.il === p.il).slice(0, 8);
+  // İlgili programlar: aynı kurum, aynı ilde aynı dal, başka illerde yakın puanlı aynı dal (en çok 8)
+  const ilgili = ilgiliProgramlar(ADAY.get(p.slug)!, ADAYLAR);
+  const gruplar = ([
+    ["ilgili-kurum", `${p.kurum} içinde`, ilgili.kurum],
+    ["ilgili-il", `${p.il} ilinde ${dal.ad}`, ilgili.il],
+    ["ilgili-yakin", `Başka illerde, en küçük puanı yakın ${dal.ad} programları`, ilgili.yakin],
+  ] as const).filter(([, , l]) => l.length > 0);
   const ekVar = DONEMLER.some((d) => p.ek[d]);
   const KAYNAK_AD = { kontenjan: "kontenjan tablosu", sonuc: "en küçük ve en büyük puanlar", ekKontenjan: "ek yerleştirme kontenjan tablosu", ekSonuc: "ek yerleştirme en küçük ve en büyük puanlar" } as const;
   const kaynaklar = DONEMLER.flatMap((d) => (["kontenjan", "sonuc", "ekKontenjan", "ekSonuc"] as const).flatMap((rol) => {
@@ -165,14 +178,17 @@ export default async function Sayfa({ params }: { params: Promise<{ slug: string
           </ul>
         </section>
 
-        {(komsu.length > 0 || dalSayfa || ilSayfa) && (
+        {(gruplar.length > 0 || dalSayfa || ilSayfa) && (
           <section aria-labelledby="ilgili-baslik" className="mt-10">
             <h2 id="ilgili-baslik" className="text-xl font-extrabold">İlgili sayfalar</h2>
-            {komsu.length > 0 && (
-              <ul className="mt-3 space-y-1.5">
-                {komsu.map((x) => <li key={x.slug}><Link href={`/program/${x.slug}/`} className={bag}>{programAdi(x)}</Link></li>)}
-              </ul>
-            )}
+            {gruplar.map(([id, baslik, liste]) => (
+              <Fragment key={id}>
+                <h3 id={id} className="mt-5 text-[15px] font-bold text-soluk">{baslik}</h3>
+                <ul aria-labelledby={id} className="mt-2 space-y-2">
+                  {liste.map((a) => <IlgiliSatir key={a.slug} x={PROGRAM.get(a.slug)!} a={a} kurumsuz={id === "ilgili-kurum"} />)}
+                </ul>
+              </Fragment>
+            ))}
             <p className="mt-4 flex flex-wrap gap-2">
               {dalSayfa && <Link href={`/dal/${dal.slug}/`} className="dugme-sade text-[15px]">Bütün {dal.ad} programları</Link>}
               {ilSayfa && <Link href={`/il/${slugla(p.il)}/`} className="dugme-sade text-[15px]">{p.il} programları</Link>}
@@ -181,5 +197,19 @@ export default async function Sayfa({ params }: { params: Promise<{ slug: string
         )}
       </div>
     </main>
+  );
+}
+
+/** Bir ilgili program: ad ve yalnızca veri (en yeni en küçük puan ve dönemi) */
+function IlgiliSatir({ x, a, kurumsuz }: { x: Program; a: IlgiliAday; kurumsuz: boolean }) {
+  // Kurum grubunda başlık kurumu zaten söylüyor: bağlantıda yalnız dal (ve kontenjan türü)
+  const ad = kurumsuz ? programAdi(x).slice(x.kurum.length + 2) : programAdi(x);
+  return (
+    <li>
+      <Link href={`/program/${x.slug}/`} prefetch={false} className={bag}>{ad}</Link>
+      <span className="block text-[14px] text-soluk">
+        {a.son ? <>en küçük puan <span className="sayi">{puanYaz(a.son.enKucuk)}</span> · {DONEM_AD[a.son.donem]}</> : "yerleştirme sonucu yok"}
+      </span>
+    </li>
   );
 }

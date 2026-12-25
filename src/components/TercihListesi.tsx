@@ -3,19 +3,16 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Link2, Printer, Share2, Trash2, TriangleAlert } from "lucide-react";
 import { puanFor, YonRozeti } from "@/components/ProgramKarti";
-import { DONEM_AD, TERCIH_SINIRI, TUR_AD, dalBul, puanTuruDal, puanYaz, type ProgramOzet } from "@/lib/dus";
+import { BrandLogo } from "@/components/BrandLogo";
+import { DONEMLER, DONEM_AD, TERCIH_SINIRI, TUR_AD, dalBul, puanTuruDal, puanYaz, type ProgramOzet } from "@/lib/dus";
+import { adreslereCevir, paylasimOku, paylasimSorgusu, type Gelen } from "@/lib/paylasim";
+import { SITE } from "@/lib/site";
 import { useProgramlar } from "@/lib/istemciVeri";
 import { puanSayi, useListe, usePuan, yaz } from "@/lib/store";
 import { KESIN_DEGIL, uyarilar } from "@/lib/uyari";
 
-const ADRES = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-/** ?l=adres1,adres2 → geçerli, yinelenmeyen adresler (en çok 30) */
-export function paylasimCoz(l: string) {
-  const parca = l.split(",").map((x) => x.trim()).filter(Boolean);
-  const gecerli = [...new Set(parca.filter((x) => ADRES.test(x) && x.length <= 140))];
-  return { adresler: gecerli.slice(0, TERCIH_SINIRI), fazla: Math.max(0, gecerli.length - TERCIH_SINIRI), bozuk: parca.length - parca.filter((x) => ADRES.test(x)).length };
-}
-const paylasimAdresi = (l: string[]) => `${location.origin}/tercihlerim/?l=${l.join(",")}`;
+/** Paylaşım bağlantısı: kısa kodlar adreste (src/lib/paylasim.ts); sunucuya bir şey gönderilmez */
+const paylasimAdresi = (l: string[]) => `${location.origin}${SITE.base}/tercihlerim/${paylasimSorgusu(l)}`;
 
 /** Paylaşılan görünüm dizinlenmesin: statik sayfa sorguya göre değişemediği için noindex tarayıcıda eklenir */
 function noindexKoy() {
@@ -45,7 +42,7 @@ function Satir({ p, i, n, puan, komsu }: { p: ProgramOzet; i: number; n: number;
   };
   const dal = dalBul(p.d)!;
   return (
-    <li className="kart relative flex gap-3 overflow-hidden py-4 pl-6 md:py-4 md:pl-7">
+    <li className="kart relative flex break-inside-avoid gap-3 overflow-hidden py-4 pl-6 md:py-4 md:pl-7">
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5" style={{ background: dal.renk }} />
       <span className="sayi mt-0.5 w-7 shrink-0 text-lg font-bold text-gul">{i + 1}.</span>
       <div className="min-w-0 flex-1">
@@ -99,14 +96,16 @@ function Uyarilar({ programlar, puan, tum }: { programlar: ProgramOzet[]; puan: 
 }
 
 function GelenListe({ harita, mevcut }: { harita: Map<string, ProgramOzet> | null; mevcut: string[] }) {
-  const [gelen, setGelen] = useState<ReturnType<typeof paylasimCoz> | null>(null);
+  const [gelen, setGelen] = useState<Gelen | null>(null);
   const [mesaj, setMesaj] = useState("");
-  useEffect(() => { const l = new URLSearchParams(location.search).get("l"); if (l != null) setGelen(paylasimCoz(l)); }, []);
+  useEffect(() => setGelen(paylasimOku(location.search)), []);
   const acik = gelen != null;
   useEffect(() => (acik ? noindexKoy() : undefined), [acik]);
   if (mesaj) return <p role="status" className="kart mb-6">{mesaj}</p>;
   if (!gelen) return null;
-  const bilinen = harita ? gelen.adresler.filter((s) => harita.has(s)) : gelen.adresler;
+  // Kısa kodlar ancak program listesi gelince adrese çevrilebilir
+  if (!harita) return <p aria-live="polite" className="kart mb-6">Paylaşılan liste okunuyor…</p>;
+  const bilinen = adreslereCevir(gelen, harita.keys());
   const kapat = (m: string) => { history.replaceState(history.state, "", location.pathname); setGelen(null); setMesaj(m); };
   const al = () => {
     if (mevcut.length && !window.confirm(`Bu cihazdaki ${mevcut.length} programlık listeniz, paylaşılan listeyle değiştirilsin mi?`)) return;
@@ -116,11 +115,11 @@ function GelenListe({ harita, mevcut }: { harita: Map<string, ProgramOzet> | nul
   return (
     <section aria-labelledby="gelen-baslik" className="kart mb-6 border-l-4 border-l-ardic" data-testid="gelen-liste">
       <h2 id="gelen-baslik" className="text-lg font-extrabold">Size bir tercih listesi paylaşıldı ({bilinen.length} program)</h2>
-      {(gelen.fazla > 0 || gelen.bozuk > 0 || (harita && bilinen.length < gelen.adresler.length)) && (
+      {(gelen.fazla > 0 || gelen.bozuk > 0 || bilinen.length < gelen.degerler.length) && (
         <p className="mt-1 text-[15px] text-soluk">Bağlantıdaki bazı adresler okunamadı ya da artık verimizde yok; onlar atlandı.</p>
       )}
       <ol className="mt-3 list-decimal space-y-1 pl-6 text-[15px]">
-        {bilinen.map((s) => { const p = harita?.get(s); return <li key={s}>{p ? <Link href={`/program/${s}/`} className="font-semibold text-gul underline underline-offset-4">{p.u}, {dalBul(p.d)!.ad}</Link> : s}</li>; })}
+        {bilinen.map((s) => { const p = harita.get(s); return <li key={s}>{p ? <Link href={`/program/${s}/`} className="font-semibold text-gul underline underline-offset-4">{p.u}, {dalBul(p.d)!.ad}</Link> : s}</li>; })}
       </ol>
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" onClick={al} disabled={!bilinen.length} className="dugme-ana">Listem olarak kaydet</button>
@@ -130,10 +129,30 @@ function GelenListe({ harita, mevcut }: { harita: Map<string, ProgramOzet> | nul
   );
 }
 
-export function TercihListesi() {
+/** Yalnız kâğıtta: site adı, tarih, puan, kaynak ve "kesin değil" notu (başlık ve menü yazdırılmaz) */
+function YazdirmaBasi({ puan, veriTarihi }: { puan: { K: string; T: string }; veriTarihi: string }) {
+  const [bugun, setBugun] = useState("");
+  useEffect(() => setBugun(new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" })), []);
+  const puanlar = ([["K", puan.K], ["T", puan.T]] as const).filter(([, x]) => puanSayi(x) != null);
+  const tarih = new Date(`${veriTarihi}T12:00:00Z`).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" });
+  return (
+    <div className="yalniz-yazdir mb-4 text-[10pt]" data-testid="yazdir-bas">
+      <div className="flex items-end justify-between gap-4 border-b border-black pb-2">
+        <BrandLogo surum="tam" zemin="acik" className="h-8 w-auto" />
+        <p>{SITE.url.replace(/^https?:\/\//, "")} · {bugun}</p>
+      </div>
+      <p className="mt-3 text-[14pt] font-bold">DUS tercih listesi (taslak)</p>
+      <p className="mt-1">Aday: ______________________________{puanlar.length > 0 && <> · {puanlar.map(([t, x]) => `${t} puanı ${puanYaz(puanSayi(x))}`).join(" · ")}</>}</p>
+      <p className="mt-1">Kaynak: ÖSYM DUS kontenjan tabloları ile en küçük ve en büyük puanlar ({DONEM_AD[DONEMLER.at(-1)!]}–{DONEM_AD[DONEMLER[0]]}); veri tarihi {tarih}.</p>
+      <p className="mt-1">{KESIN_DEGIL} Tercih ÖSYM&apos;nin sisteminden, tercih süresi içinde yapılır.</p>
+    </div>
+  );
+}
+
+export function TercihListesi({ veriTarihi }: { veriTarihi: string }) {
   const liste = useListe();
   const [paylasim, setPaylasim] = useState(false);
-  useEffect(() => setPaylasim(new URLSearchParams(location.search).has("l")), []);
+  useEffect(() => setPaylasim(paylasimOku(location.search) != null), []);
   const veri = useProgramlar(liste.length > 0 || paylasim);
   const puan = usePuan();
   const [kopya, setKopya] = useState("");
@@ -167,8 +186,9 @@ export function TercihListesi() {
       ) : (
         <>
           {harita && Array.isArray(veri) && <Uyarilar programlar={programlar} puan={puan} tum={veri} />}
+          <YazdirmaBasi puan={puan} veriTarihi={veriTarihi} />
           <p className="mb-3 font-semibold" data-testid="liste-sayisi"><span className="sayi">{liste.length}</span> / {TERCIH_SINIRI} tercih</p>
-          <ol className="space-y-3">
+          <ol className="space-y-3" data-testid="tercih-ol">
             {programlar.map((p, i) => <Satir key={p.s} p={p} i={i} n={programlar.length} puan={puan} komsu={[programlar[i - 1]?.s, programlar[i + 1]?.s]} />)}
           </ol>
           <div className="yazdirma mt-6 flex flex-wrap gap-2">

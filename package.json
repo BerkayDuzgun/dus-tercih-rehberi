@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "start": "npx --yes serve@14 out",
     "test": "node --experimental-strip-types --import ./tests/uzanti.mjs --test tests/*.test.ts",
+    "test:baslik": "node tests/e2e/baslik.mjs",
     "update-data": "node scripts/update-data.mjs",
     "validate-data": "node scripts/update-data.mjs --validate-only"
   },

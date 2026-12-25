@@ -36,8 +36,9 @@ for (const a of TAKVIM.adimlar) {
 test("gösterim biçimleri", () => {
   const [b, g, s] = TAKVIM.adimlar;
   assert.equal(aralik(b!), "07.09.2027 – 15.09.2027");
-  assert.equal(aralik(g!), "23.09.2027 (10.00–23.59)");
-  assert.equal(aralik(s!), "24.10.2027");
+  assert.equal(aralik(g!), "23.09.2027 Perşembe (10.00–23.59)");
+  assert.equal(aralik(s!), "24.10.2027 Pazar");
   assert.equal(kisaAralik(b!), "7–15 Eylül 2027");
-  assert.equal(kisaAralik(g!), "23 Eylül 2027");
+  assert.equal(kisaAralik(g!), "23 Eylül 2027 Perşembe");
+  assert.equal(kisaAralik(s!), "24 Ekim 2027 Pazar");
 });
