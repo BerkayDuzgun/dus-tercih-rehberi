@@ -20,8 +20,11 @@ kontenjan s1 sutun=2 satir=4
   tablo disi 1 99.6 237.0 TANIM
   tablo disi 1 99.6 273.0 ve
   tablo disi 1 99.6 284.3 KISALTMALAR
+notlar ust=89.0 alt=771.9; disarida kalan: ['2']
 sonuc sayfa 1
 sonuc s0 sutun=8 satir=5
   kodsuz satir (baslik?) ['Program Kodu', 'Program Adı', 'Kontenjan Türü', 'Kontenjan Sayısı', 'Yerleşen Aday Sayısı', 'Boş Kalan Kontenjan Sayısı', 'En Küçük Puan', 'En Büyük Puan']
-notlar ust=89.0 alt=771.9; disarida kalan: ['2']
-ekProgramlar 4 ekSonuclar 4 ekNotlar ['2', '4', '5', '6', '7', '8']
+sonuc sayfa 1
+sonuc s0 sutun=8 satir=4
+  kodsuz satir (baslik?) ['Program Kodu', 'Program Adı', 'Kontenjan Türü', 'Kontenjan Sayısı', 'Yerleşen Aday Sayısı', 'Boş Kalan Kontenjan Sayısı', 'En Küçük Puan', 'En Büyük Puan']
+ekProgramlar 4 ekSonuclar 7 ekNotlar ['2', '4', '5', '6', '7', '8']

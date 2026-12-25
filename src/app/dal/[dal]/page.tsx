@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { KaynakNotu } from "@/components/KaynakNotu";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/AdSlot";
@@ -36,17 +37,18 @@ export default async function Sayfa({ params }: { params: Promise<{ dal: string 
   return (
     <main>
       <Ld veri={kirinti([["Ana sayfa", "/"], [d.ad, `/dal/${d.slug}/`]])} />
-      <SayfaBandi etiket="Uzmanlık dalı" baslik={`${d.ad} DUS kadroları`}
+      <SayfaBandi genislik="max-w-4xl" etiket="Uzmanlık dalı" baslik={`${d.ad} DUS kadroları`}
         aciklama={<>{d.programlar.length} program, {iller} il. Yerleştirmede <b>{puanTuruDal(d.kod)} puanı</b> kullanılır (kılavuz md. 4.2).</>} />
       <div className="mx-auto max-w-4xl px-4 py-8">
         <Ozet o={o} />
-        <p className="mt-4 text-[15px] text-soluk">
+        <p className="mt-4 max-w-[75ch] text-[15px] text-soluk">
           Aralık, 2026/2&apos;de en az bir adayın yerleştiği genel kontenjanlı programların en küçük puanlarıdır (bakanlık ve yabancı uyruklu kontenjanlar hariç). Tablo, en yeni kontenjan ve sonuç bilgisini gösterir;
-          program adına dokunarak dört dönemlik ayrıntıyı ve kaynak belgeleri görebilirsiniz. ★: eşit puanlı adaylar birlikte yerleştirildi.
+          program adını seçerek dört dönemlik ayrıntıyı ve kaynak belgeleri görebilirsiniz. ★: eşit puanlı adaylar birlikte yerleştirildi.
         </p>
         <DonemOzeti kod={d.kod} ad={d.ad} />
         <h2 className="mt-8 mb-3 text-xl font-extrabold">Programlar</h2>
         <ProgramTablosu programlar={d.programlar} sutun="il" baslik={`${d.ad} programları`} />
+        <KaynakNotu />
         <AdSlot yer="icerik" />
         <h2 className="text-xl font-extrabold">Diğer dallar</h2>
         <ul className="mt-3 flex flex-wrap gap-2">
@@ -66,7 +68,7 @@ function DonemOzeti({ kod, ad }: { kod: Parameters<typeof dalDonemOzeti>[0]; ad:
   return (
     <section aria-labelledby="donem-ozet" className="mt-10">
       <h2 id="donem-ozet" className="text-xl font-extrabold">Dört dönemin özeti</h2>
-      <p className="mt-1 text-[15px] text-soluk">ÖSYM&apos;nin en küçük ve en büyük puan belgelerindeki {ad} satırlarından hesaplandı; bütün kontenjan türleri dahil, ek yerleştirme hariç.</p>
+      <p className="mt-1 max-w-[75ch] text-[15px] text-soluk">ÖSYM&apos;nin en küçük ve en büyük puan belgelerindeki {ad} satırlarından hesaplandı; bütün kontenjan türleri dahil, ek yerleştirme hariç.</p>
       <div tabIndex={0} role="region" aria-label={`${ad} dönem özeti tablosu`} className="mt-4 overflow-x-auto rounded-2xl border border-cizgi bg-yuzey">
         <table className="tablo">
           <caption className="sr-only">{ad}: dönemlere göre kontenjan, yerleşen, boş kalan ve en küçük puan aralığı</caption>

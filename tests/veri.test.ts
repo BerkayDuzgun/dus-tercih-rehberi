@@ -60,3 +60,12 @@ test("dal dönem özeti bütün belge satırlarını kapsar", async () => {
     assert.equal(oz.reduce((t, o) => t + o[i]!.kont, 0), satir.reduce((t: number, s: { kontenjan: number }) => t + s.kontenjan, 0), donem);
   });
 });
+
+test("2025/2 ek yerleştirme: 3 satır, hiçbiri programa bağlanmaz (rehber metni buna dayanır)", async () => {
+  const { ekSatirlari } = await import("../src/lib/veri.ts");
+  const l = ekSatirlari("2025-2");
+  assert.equal(l.length, 3);
+  assert.ok(l.every((s) => s.program === null));
+  assert.equal(l.filter((s) => /gülhane/i.test(s.ad)).length, 2);
+  assert.ok(l.some((s) => /ERCİYES/.test(s.ad) && /PROTETİK/.test(s.ad)));
+});

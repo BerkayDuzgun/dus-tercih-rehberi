@@ -194,8 +194,8 @@ export function Arama({ ilk, iller, toplam }: { ilk: ProgramOzet[]; iller: strin
           <div>
             <label htmlFor="ara-sira" className="text-[15px] font-bold">Sıralama</label>
             <select id="ara-sira" value={sirala} onChange={(e) => guncelle({ sirala: e.target.value as Sirala })} className={sec}>
-              <option value="taban-azalan">En küçük puan: yüksekten</option>
-              <option value="taban-artan">En küçük puan: düşükten</option>
+              <option value="taban-azalan">Yüksek puan önce</option>
+              <option value="taban-artan">Düşük puan önce</option>
               <option value="ad">Üniversite adı</option>
             </select>
           </div>

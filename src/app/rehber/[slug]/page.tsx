@@ -8,7 +8,7 @@ import { Ld, kirinti } from "@/components/Ld";
 import { BARAJ, DALLAR, DONEM_AD, TERCIH_SINIRI, dalBul, puanYaz } from "@/lib/dus";
 import { REHBER, type RehberSlug } from "@/lib/rehber";
 import { BASLIK_SINIRI, EK, SITE, pageMeta, sigdir } from "@/lib/site";
-import { EK_PROGRAMLAR, PROGRAMLAR, belge, dalDonemOzeti } from "@/lib/veri";
+import { EK_PROGRAMLAR, PROGRAMLAR, belge, dalDonemOzeti, ekSatirlari } from "@/lib/veri";
 import { TAKVIM, adim, aralik, noktali } from "@/lib/takvim";
 
 export const dynamicParams = false;
@@ -194,7 +194,7 @@ function Takvim() {
           <caption className="sr-only">{TAKVIM.sinav} takvimi</caption>
           <tbody>
             {satir.map(([a, t]) => (
-              <tr key={a} className="border-b border-cizgi last:border-0"><th scope="row" className="px-3 py-2.5 text-left">{a}</th><td className="sayi px-3 py-2.5">{t}</td></tr>
+              <tr key={a} className="border-b border-cizgi last:border-0"><th scope="row" className="px-3 py-2.5 text-left">{a}</th><td className="px-3 py-2.5 tabular-nums">{t}</td></tr>
             ))}
           </tbody>
         </table>
@@ -275,7 +275,8 @@ function Sira() {
 }
 
 function Ek() {
-  const son = EK_PROGRAMLAR.map((p) => ({ p, e: p.ek["2026-1"]!, a: p.sonuclar["2026-1"]! }));
+  const son = EK_PROGRAMLAR.filter((p) => p.ek["2026-1"]).map((p) => ({ p, e: p.ek["2026-1"]!, a: p.sonuclar["2026-1"]! }));
+  const ek25 = ekSatirlari("2025-2");
   const toplam = (d: "2026-2" | "2026-1") => DALLAR.map((x) => dalDonemOzeti(x.kod).find((o) => o.donem === d)!).reduce((t, o) => ({ k: t.k + o.kont, b: t.b + o.bos }), { k: 0, b: 0 });
   const t1 = toplam("2026-1"), t2 = toplam("2026-2");
   return (
@@ -362,6 +363,36 @@ function Ek() {
         <a href={EK_KONT.adres} rel="noopener">2026-DUS 1. Dönem ek kontenjan tablosu</a> (PDF sayfa 1);{" "}
         <a href={EK_SONUC.adres} rel="noopener">2026-DUS 1. Dönem ek yerleştirme en küçük ve en büyük puanlar</a> (PDF sayfa 1)
       </Kaynak>
+      <h2>2025/2 ek yerleştirmesi</h2>
+      <p>
+        2025/2 ek yerleştirmede {ek25.length} kontenjan vardı; {ek25.filter((s) => s.yerlesen > 0).length} tanesine aday yerleşti. Bu dönemin ek kontenjan tablosu
+        sitede yok; satırlar ana yerleştirme belgesindeki aynı program koduyla eşleştirilir. Bu dönemde hiçbiri bir program sayfasına bağlanmadı: Gülhane satırlarında
+        2025 belgeleri kontenjan türünü (üniversite ya da bakanlık) yazmıyor, Erciyes Üniversitesi Protetik Diş Tedavisi ise 2026 kontenjan tablolarında yer almadığı
+        için sitede sayfası yok.
+      </p>
+      <div tabIndex={0} role="region" aria-label="Tablo (yana kaydırılabilir)" className="my-4 overflow-x-auto rounded-2xl border border-cizgi bg-yuzey">
+        <table className="tablo">
+          <caption className="sr-only">2025/2 ek yerleştirme sonuçları</caption>
+          <thead>
+            <tr><th scope="col">Program</th><th scope="col">Kontenjan türü</th><th scope="col">Ek kontenjan</th><th scope="col">Yerleşen</th><th scope="col">En küçük puan</th></tr>
+          </thead>
+          <tbody>
+            {ek25.map((s) => {
+              const [uni, fak, dal] = s.ad.split("/");
+              return (
+                <tr key={`${s.kod}-${s.kontenjanTuru}`}>
+                  <td>{s.program ? <Link href={`/program/${s.program.slug}/`}>{s.program.kurum}</Link> : `${uni} ${fak}`}<small className="ek">{s.program ? dalBul(s.program.dal)!.ad : dal}</small></td>
+                  <td data-label="Kontenjan türü">{s.kontenjanTuru}</td>
+                  <td data-label="Ek kontenjan" className="sayi">{s.kontenjan}</td>
+                  <td data-label="Yerleşen" className="sayi">{s.yerlesen}</td>
+                  <td data-label="En küçük" className="sayi">{puanYaz(s.enKucuk)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <Kaynak><a href={belge("2025-2", "ekSonuc")!.adres} rel="noopener">2025-DUS 2. Dönem ek yerleştirme en küçük ve en büyük puanlar</a> (PDF sayfa 1); ÖSYM duyurusu 7 Ocak 2026</Kaynak>
       <p>
         2026/2 için tercih kılavuzu, boş kontenjan kalırsa ek yerleştirme yapılacağını ve tarihlerin ÖSYM&apos;nin sitesinden duyurulacağını söylüyor. Bu dönemin
         ek yerleştirme belgeleri yayımlandığında siteye eklenecek.

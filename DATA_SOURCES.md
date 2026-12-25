@@ -17,6 +17,7 @@ Bütün veriler ÖSYM'nin yayımladığı resmî belgelerden alınır. Belgeler 
 | `dus2026_1_basvuru_kilavuzu.pdf` | 2026/1 | Başvuru kılavuzu | kurallar | [ÖSYM](https://dokuman.osym.gov.tr/pdfdokuman/2026/DUSDONEM-1/kilavuz_ds1d10032026.pdf) |
 | `dus2026_1_ek_kontenjan.pdf` | 2026/1 ek | Ek dönem uzmanlık öğrencisi kontenjanları (4 program) | ek yerleştirme: kontenjan, özel koşul | [ÖSYM](https://dokuman.osym.gov.tr/web/2026/7/2026-dus-1-donem-ek-uzmanlik-ogrencisi-kontenjanlari-24d7txep.pdf) |
 | `dus2026_1_ek_en_kucuk_buyuk.pdf` | 2026/1 ek | Ek yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar | ek yerleştirme sonuçları (taban sayılmaz) | [ÖSYM](https://dokuman.osym.gov.tr/web/2026/8/2026-dus-1donem-ek-yerlestirme-sonuclarina-liskin-en-kucuk-ve-en-buyuk-puanlar-genelyabanci-uyruklu-50gdmb-05090237.pdf) |
+| `dus2025_2_ek_en_kucuk_buyuk.pdf` | 2025/2 ek | Ek yerleştirme sonuçlarına ilişkin en küçük ve en büyük puanlar (3 satır; ek kontenjan tablosu yok) | rehberdeki ek yerleştirme tablosu; program sayfasına bağlanmaz | [ÖSYM](https://dokuman.osym.gov.tr/pdfdokuman/2025/DUSDONEM-2/TERCIH/EK/minmax_ds2ed07012026.pdf), duyuru 7 Ocak 2026 |
 | `dus2026_1_ek_tercih_kilavuzu.pdf` | 2026/1 ek | Ek tercih kılavuzu: s. 1 kurallar ve ücret, s. 2 özel koşullar | ek notlar, rehber | [ÖSYM](https://dokuman.osym.gov.tr/web/2026/7/2026-dus-1-donem-ek-tercih-kilavuzu-24q1z9bq.pdf) |
 | `osym_sinav_takvimi_20261224.html` | 2027 | ÖSYM sınav takvimi sayfasının 24.12.2026 kaydı (koordinatör indirdi; `data/raw/.gitattributes` ile bayt bayt korunur) | 2027-DUS başvuru, geç başvuru, sınav ve sonuç tarihleri → `src/veri/takvim.json`; `tests/takvim.test.ts` tarihleri bu HTML'den yeniden okur | [ÖSYM](https://www.osym.gov.tr/TR,8797/takvim.html) |
 | `dus2025_2_en_kucuk_buyuk.pdf` | 2025/2 | En küçük ve en büyük puanlar | eğilim | [ÖSYM](https://dokuman.osym.gov.tr/pdfdokuman/2025/DUSDONEM-2/TERCIH/dus2_minmax27112025.pdf) |
@@ -55,7 +56,9 @@ Python 3 ve `pdfplumber` gerekir (`py -3 -m pip install --user pdfplumber`).
 - `validate_data.py`: **15166 GEÇTİ, 0 KALDI.**
 - Bağımsız ikinci okuma (`data/dogrulama/ikinci_okuma_ek.py`, ilk ayrıştırıcıyı görmeden): `node scripts/karsilastir.mjs data/dogrulama/ikinci_okuma.json data/dogrulama/ikinci_okuma_ek.json` → 4 ek program + 4 ek sonuç + 6 ek not dahil 25215 alan, **0 fark**.
 - 2026/1 ek yerleştirmedeki 4 programın dördünde ana yerleştirmede yerleşen = kontenjan, boş 0 idi: ek kontenjanlar yerleştirmeden sonra boşalmıştır (başvuru kılavuzu böl. 7'deki nedenler: atanmaya uygun olmama, süresinde kayıt yaptırmama). Belge nedeni program bazında vermez.
-- 2026/2 ek yerleştirme belgesi henüz yok (tercih kılavuzu: boş kontenjan kalırsa yapılacak, tarih ÖSYM'ce duyurulacak).
+- 2026/2 ek yerleştirme belgesi henüz yok (ÖSYM DUS duyuruları 25.12.2026'da bakıldı; tercih kılavuzu: boş kontenjan kalırsa yapılacak, tarih ÖSYM'ce duyurulacak).
+- **2025/2 ek (Yenileme 21):** yalnız sonuç belgesi var (sha256 `62752c75…a2c7`). 3 satır: Gülhane Ağız, Diş ve Çene Radyolojisi ve Endodonti (birer genel kontenjan, yerleşen yok) ile Erciyes Protetik Diş Tedavisi yabancı uyruklu (1 yerleşen, 57,29928). Kodlar aynı dönemin ana sonuç belgesinde aynı ad ve kontenjan türüyle var (`validate_data.py` 5c). Hiçbiri program sayfasına bağlanmaz: Gülhane'de 2025 belgeleri kontenjan türünü yazmaz, Erciyes Protetik 2026 tablolarında yok. İkinci okuma (`ikinci_okuma_ek.py`) 0 fark.
+- **Yayım tarihleri** `src/veri/yayim.json`: ÖSYM DUS duyuru sayfasındaki tarih (osym.gov.tr/SinavGrubu/Index/9, 25.12.2026). Tarih yoksa null, sitede “—”.
 
 ## Doğrulama sonuçları (24.12.2026)
 

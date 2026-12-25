@@ -26,7 +26,9 @@ DONEMLER = {
                # Ek yerleştirme (başvuru kılavuzu böl. 7): ana yerleştirmeden sonra boş kalan kontenjanlar; ayrı tutulur
                "ekTercih": "dus2026_1_ek_tercih_kilavuzu.pdf", "ekKontenjan": "dus2026_1_ek_kontenjan.pdf",
                "ekSonuc": "dus2026_1_ek_en_kucuk_buyuk.pdf"},
-    "2025-2": {"ad": "2025-DUS 2. Dönem", "sonuc": "dus2025_2_en_kucuk_buyuk.pdf"},
+    # 2025/2 ek yerleştirme: yalnız sonuç belgesi (ek kontenjan tablosu ve ek tercih kılavuzu elimizde yok);
+    # satırlar ana sonuç belgesindeki aynı kodla birleşir (validate_data.py 5c)
+    "2025-2": {"ad": "2025-DUS 2. Dönem", "sonuc": "dus2025_2_en_kucuk_buyuk.pdf", "ekSonuc": "dus2025_2_ek_en_kucuk_buyuk.pdf"},
     "2025-1": {"ad": "2025-DUS 1. Dönem", "sonuc": "dus2025_1_en_kucuk_buyuk.pdf"},
 }
 KOD = re.compile(r"^\d{9}$")
@@ -137,8 +139,9 @@ def main():
         cikti["sonuclar"] += sonuc_oku(donem, b["sonuc"])
         if "ekKontenjan" in b:
             cikti["ekProgramlar"] += kontenjan_oku(donem, b["ekKontenjan"])
-            cikti["ekSonuclar"] += sonuc_oku(donem, b["ekSonuc"])
             d["ekNotlar"] = notlar_oku(b["ekTercih"])
+        if "ekSonuc" in b:
+            cikti["ekSonuclar"] += sonuc_oku(donem, b["ekSonuc"])
         cikti["donemler"][donem] = d
         for rol in ("kilavuz", "tercih", "kontenjan", "sonuc", "ekTercih", "ekKontenjan", "ekSonuc"):
             if rol in b:

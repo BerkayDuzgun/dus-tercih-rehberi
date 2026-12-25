@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SayfaBandi } from "@/components/Kabuk";
 import { DONEM_AD, type Donem } from "@/lib/dus";
 import { pageMeta } from "@/lib/site";
-import { BELGELER, PROGRAMLAR, VERI_TARIHI } from "@/lib/veri";
+import { BELGELER, PROGRAMLAR, VERI_TARIHI, YAYIM_KAYNAK, yayimTarihi, yayimYaz } from "@/lib/veri";
 
 const AD: Record<string, string> = { kilavuz: "Başvuru kılavuzu", tercih: "Tercih kılavuzu", kontenjan: "Kontenjan tablosu", sonuc: "En küçük ve en büyük puanlar",
   ekTercih: "Ek tercih kılavuzu", ekKontenjan: "Ek yerleştirme kontenjan tablosu", ekSonuc: "Ek yerleştirme en küçük ve en büyük puanlar" };
@@ -44,9 +44,13 @@ export default function Sayfa() {
         <h2>Kullanılan belgeler</h2>
         <ul>
           {BELGELER.map((b) => (
-            <li key={b.dosya}><a href={b.adres ?? undefined} rel="noopener">{AD[b.rol]}, {DONEM_AD[b.donem as Donem]}</a></li>
+            <li key={b.dosya}><a href={b.adres ?? undefined} rel="noopener">{AD[b.rol]}, {DONEM_AD[b.donem as Donem]}</a>; yayım tarihi: {yayimYaz(yayimTarihi(b.donem, b.rol))}</li>
           ))}
         </ul>
+        <p>
+          Yayım tarihleri <a href={YAYIM_KAYNAK.url} rel="noopener">{YAYIM_KAYNAK.ad}</a> sayfasındaki duyuru tarihleridir ({YAYIM_KAYNAK.okundu.split("-").reverse().join(".")} tarihinde bakıldı).
+          Duyuruda ya da belgede tarih yoksa “—” yazılır.
+        </p>
         <h2>Dönemler nasıl eşleştiriliyor?</h2>
         <p>
           ÖSYM program kodlarını her dönemin tablosunda yeniden verir; bir programın kodu aynı kalabilir, değişebilir, aynı kod başka bir dönemde başka bir programı da gösterebilir. Bu yüzden bir programın geçmiş

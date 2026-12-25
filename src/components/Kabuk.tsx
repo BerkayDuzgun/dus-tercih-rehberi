@@ -32,10 +32,14 @@ const KARDES: [string, string, string][] = [
  * Sayfa başlık alanı: açık gül zemin, bordo küçük etiket, mürekkep rengi h1 (sayfanın tek h1'i).
  * Kâğıtta zemin basılmaz.
  */
-export function SayfaBandi({ etiket, baslik, aciklama, children }: { etiket?: string; baslik: string; aciklama?: ReactNode; children?: ReactNode }) {
+/** genislik: sayfanın içerik genişliği; başlığın sol kenarı içerikle aynı hizada olsun. yazdirmadaGizle: kâğıtta yer kaplamasın (liste sayfası) */
+export function SayfaBandi({ etiket, baslik, aciklama, children, genislik = "max-w-2xl", yazdirmadaGizle = false }: {
+  etiket?: string; baslik: string; aciklama?: ReactNode; children?: ReactNode;
+  genislik?: "max-w-2xl" | "max-w-3xl" | "max-w-4xl" | "max-w-5xl"; yazdirmadaGizle?: boolean;
+}) {
   return (
-    <div className="border-b border-cizgi bg-marka-acik print:bg-transparent">
-      <div className="mx-auto max-w-2xl px-4 pt-8 pb-8 md:pt-12 md:pb-10">
+    <div className={`border-b border-cizgi bg-marka-acik print:bg-transparent ${yazdirmadaGizle ? "yazdirma" : ""}`}>
+      <div className={`mx-auto ${genislik} px-4 pt-8 pb-8 md:pt-12 md:pb-10`}>
         {etiket && <p className="text-[13px] font-bold tracking-wide text-gul uppercase">{etiket}</p>}
         <h1 className="mt-1.5 text-3xl font-extrabold break-words md:text-[2.5rem]">{baslik}</h1>
         {aciklama && <p className="mt-3 max-w-xl text-lg text-soluk">{aciklama}</p>}

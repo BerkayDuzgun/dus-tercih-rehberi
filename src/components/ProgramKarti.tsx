@@ -37,8 +37,8 @@ export function ProgramKarti({ p }: { p: ProgramOzet }) {
   return (
     <li className="kart relative flex flex-col overflow-hidden pl-6 md:pl-7">
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5" style={{ background: dal.renk }} />
-      <p className="text-[14px] font-bold text-soluk">{dal.ad} · {p.il}</p>
-      <h3 className="mt-1 text-[17px] leading-snug font-extrabold">
+      <p id={`kart-ust-${p.s}`} className="text-[14px] font-bold text-soluk">{dal.ad} · {p.il}</p>
+      <h3 id={`kart-${p.s}`} className="mt-1 text-[17px] leading-snug font-extrabold">
         <Link prefetch={false} href={`/program/${p.s}/`} className="underline-offset-4 hover:text-gul hover:underline">{p.u}</Link>
       </h3>
       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -62,12 +62,12 @@ export function ProgramKarti({ p }: { p: ProgramOzet }) {
       {benim != null && <div className="mt-2"><YonRozeti puan={benim} taban={p.r?.e ?? null} /></div>}
       <div className="mt-auto flex flex-wrap gap-2 pt-4">
         <button type="button" onClick={() => { if (!listeDegistir(p.s)) duyur("Tercih listeniz dolu: en fazla 30 program."); }}
-          aria-pressed={listede} className={listede ? "dugme-ana px-4 text-[15px]" : "dugme-sade px-4 text-[15px]"}>
+          aria-pressed={listede} aria-describedby={`kart-${p.s} kart-ust-${p.s}`} className={listede ? "dugme-ana px-4 text-[15px]" : "dugme-sade px-4 text-[15px]"}>
           {listede ? <Check size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
           {listede ? "Listede" : "Listeye ekle"}
         </button>
         <button type="button" onClick={() => { if (!kiyasDegistir(p.s)) duyur("En fazla 3 program karşılaştırılabilir."); }}
-          aria-pressed={kiyasta} className={`dugme-sade px-4 text-[15px] ${kiyasta ? "border-gul text-gul" : ""}`}>
+          aria-pressed={kiyasta} aria-describedby={`kart-${p.s} kart-ust-${p.s}`} className={`dugme-sade px-4 text-[15px] ${kiyasta ? "border-gul text-gul" : ""}`}>
           <GitCompareArrows size={18} aria-hidden="true" />
           {kiyasta ? "Karşılaştırmada" : "Karşılaştır"}
         </button>

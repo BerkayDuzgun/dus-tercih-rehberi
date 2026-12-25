@@ -73,7 +73,7 @@ function Uyarilar({ programlar, puan, tum }: { programlar: ProgramOzet[]; puan: 
   const puanYok = puanSayi(puan.K) == null && puanSayi(puan.T) == null;
   if (!u.length && !puanYok) return null;
   return (
-    <section aria-labelledby="uyari-baslik" className="kart mb-5 border-l-4 border-l-[#b45309]" data-testid="uyarilar">
+    <section aria-labelledby="uyari-baslik" className="yazdirma kart mb-5 border-l-4 border-l-[#b45309]" data-testid="uyarilar">
       <h2 id="uyari-baslik" className="flex items-center gap-2 text-lg font-extrabold"><TriangleAlert size={20} aria-hidden="true" className="text-[#b45309]" /> Listenizle ilgili uyarılar{u.length ? ` (${u.length})` : ""}</h2>
       {puanYok && <p className="mt-2 text-[15px]">Puanınızı girmediniz; tabanla karşılaştırma ve sıra uyarıları için <Link href="/" className="font-semibold text-gul underline underline-offset-4">ana sayfada puanınızı yazın</Link>.</p>}
       {u.length > 0 && (
@@ -89,7 +89,7 @@ function Uyarilar({ programlar, puan, tum }: { programlar: ProgramOzet[]; puan: 
       )}
       <p className="mt-3 border-t border-cizgi pt-2 text-[14px] text-soluk">
         {KESIN_DEGIL}{" "}
-        {!puanYok && <>Puanınızı <Link href="/" className="inline-flex min-h-11 items-center font-semibold text-gul underline underline-offset-4">ana sayfada değiştirebilirsiniz</Link>.</>}
+        {!puanYok && <>Puanınızı <Link href="/" className="font-semibold text-gul underline underline-offset-4">ana sayfada değiştirebilirsiniz</Link>.</>}
       </p>
     </section>
   );

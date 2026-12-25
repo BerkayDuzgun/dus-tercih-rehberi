@@ -99,6 +99,42 @@
    "bos": 0,
    "enKucuk": 61.75113,
    "enBuyuk": 61.75113
+  },
+  {
+   "donem": "2025-2",
+   "kod": "111000101",
+   "ad": "SAĞLIK BİLİMLERİ ÜNİVERSİTESİ/Gülhane Diş Hekimliği Fakültesi (ANKARA)/AĞIZ, DİŞ VE ÇENE RADYOLOJİSİ",
+   "kontenjanTuru": "Genel",
+   "kontenjan": 1,
+   "yerlesen": 0,
+   "birlikte": false,
+   "bos": 1,
+   "enKucuk": null,
+   "enBuyuk": null
+  },
+  {
+   "donem": "2025-2",
+   "kod": "111000108",
+   "ad": "SAĞLIK BİLİMLERİ ÜNİVERSİTESİ/Gülhane Diş Hekimliği Fakültesi (ANKARA)/ENDODONTİ",
+   "kontenjanTuru": "Genel",
+   "kontenjan": 1,
+   "yerlesen": 0,
+   "birlikte": false,
+   "bos": 1,
+   "enKucuk": null,
+   "enBuyuk": null
+  },
+  {
+   "donem": "2025-2",
+   "kod": "103500150",
+   "ad": "ERCİYES ÜNİVERSİTESİ/Diş Hekimliği Fakültesi/PROTETİK DİŞ TEDAVİSİ",
+   "kontenjanTuru": "Yabancı Uyruklu",
+   "kontenjan": 1,
+   "yerlesen": 1,
+   "birlikte": false,
+   "bos": 0,
+   "enKucuk": 57.29928,
+   "enBuyuk": 57.29928
   }
  ],
  "ekNotlar": {

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { JsGerekli } from "@/components/JsGerekli";
+import { KaynakNotu } from "@/components/KaynakNotu";
 import { Arama } from "@/components/Arama";
 import { Ld } from "@/components/Ld";
 import { DALLAR, DONEM_AD, SON_DONEM, sirala } from "@/lib/dus";
@@ -34,7 +36,9 @@ export default function Sayfa() {
       </div>
 
       <div className="mx-auto max-w-6xl px-4 pt-8">
+        <JsGerekli arac="Arama ve puan karşılaştırması" />
         <Arama ilk={ilk} iller={ILLER.map((i) => i.ad)} toplam={genel.length} />
+        <KaynakNotu />
 
         <section aria-labelledby="dal-baslik" className="mt-14">
           <h2 id="dal-baslik" className="text-xl font-extrabold">Uzmanlık dallarına göre</h2>

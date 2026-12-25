@@ -124,6 +124,15 @@ for d, l in EP.items():
     for n, t in VERI["donemler"][d].get("ekNotlar", {}).items():
         denetle(VERI["donemler"][d]["notlar"].get(n) == t, "ek özel koşul notu ana notla aynı", f"{d} Bk. {n}")
 
+# 5c. Ek kontenjan tablosu olmayan dönem (2025/2): her ek sonuç kodu aynı dönemin ana sonuç belgesinde aynı ad ve kontenjan türüyle var
+for d, l in ES.items():
+    if d in EP:
+        continue
+    ana = {(r["kod"], r["kontenjanTuru"]): r for r in S[d]}
+    for r in l:
+        a = ana.get((r["kod"], r["kontenjanTuru"]))
+        denetle(a is not None and a["ad"] == r["ad"], "ek sonuç kodu ana sonuçta aynı programla var", f"{d} {r['kod']}")
+
 # 6. Başvuru dönemi kontenjan planlaması (2026/2) ile tercih dönemi tablosu: bilgi amaçlı karşılaştırma
 with pdfplumber.open(HAM / "dus2026_2_basvuru_kontenjan.pdf") as pdf:
     plan = [int(m.group(1)) for s in pdf.pages for l in (s.extract_text() or "").splitlines() if (m := re.match(r"^[A-Z] .+ (\d+)$", l))]

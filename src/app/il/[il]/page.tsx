@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { KaynakNotu } from "@/components/KaynakNotu";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/AdSlot";
@@ -33,7 +34,7 @@ export default async function Sayfa({ params }: { params: Promise<{ il: string }
   return (
     <main>
       <Ld veri={kirinti([["Ana sayfa", "/"], [i.ad, `/il/${i.slug}/`]])} />
-      <SayfaBandi etiket="İl" baslik={`${i.ad} DUS kadroları`} aciklama={`${i.programlar.length} program, ${kurum} fakülte.`} />
+      <SayfaBandi genislik="max-w-4xl" etiket="İl" baslik={`${i.ad} DUS kadroları`} aciklama={`${i.programlar.length} program, ${kurum} fakülte.`} />
       <div className="mx-auto max-w-4xl px-4 py-8">
         <Ozet o={o} />
         <h2 className="mt-8 text-xl font-extrabold">Dallara göre</h2>
@@ -46,7 +47,8 @@ export default async function Sayfa({ params }: { params: Promise<{ il: string }
         </ul>
         <h2 className="mt-8 mb-3 text-xl font-extrabold">Programlar</h2>
         <ProgramTablosu programlar={i.programlar} sutun="dal" baslik={`${i.ad} programları`} />
-        <p className="mt-3 text-[15px] text-soluk">★: eşit puanlı adaylar birlikte yerleştirildi. Ayrıntı ve kaynak belgeler için program adına dokunun.</p>
+        <p className="mt-3 text-[15px] text-soluk">★: eşit puanlı adaylar birlikte yerleştirildi. Ayrıntı ve kaynak belgeler için program adını seçin.</p>
+        <KaynakNotu />
         <AdSlot yer="icerik" />
         <h2 className="text-xl font-extrabold">Diğer iller</h2>
         <ul className="mt-3 flex flex-wrap gap-2">

@@ -1,0 +1,28 @@
+{
+  "aciklama": "ÖSYM belgelerinin yayım tarihleri: ÖSYM DUS duyuru sayfasında duyurunun yanında yazan tarih. Duyuru sayfasında ya da belgede tarih yoksa null (sitede —).",
+  "kaynak": { "ad": "ÖSYM DUS duyuruları", "url": "https://osym.gov.tr/SinavGrubu/Index/9", "okundu": "2026-12-25" },
+  "tarihler": {
+    "2026-2": {
+      "kilavuz": { "tarih": null, "not": "İlk kılavuz 16 Eylül 2026'da duyuruldu; kullanılan Danıştay kararı sonrası güncel sürümün yayım tarihi duyuruda yok", "duyuru": "https://osym.gov.tr/2026-dus-2-donem-kilavuz-ve-basvuru-bilgileri" },
+      "tercih": { "tarih": "2026-12-11", "duyuru": "https://osym.gov.tr/2026-dus-2-donem-tercih-kilavuzu-ve-tablolar" },
+      "kontenjan": { "tarih": "2026-12-11", "duyuru": "https://osym.gov.tr/2026-dus-2-donem-tercih-kilavuzu-ve-tablolar" },
+      "sonuc": { "tarih": "2026-12-24", "duyuru": "https://osym.gov.tr/2026-dus-2-donem-yerlestirme-sonuclari-aciklandi" }
+    },
+    "2026-1": {
+      "kilavuz": { "tarih": "2026-03-09", "duyuru": "https://osym.gov.tr/2026dus-1-donem-kilavuz-ve-basvuru-bilgileri" },
+      "tercih": { "tarih": "2026-06-10", "duyuru": "https://osym.gov.tr/2026dus-1-donem-tercih-kilavuzu-ve-tablolar" },
+      "kontenjan": { "tarih": "2026-06-10", "duyuru": "https://osym.gov.tr/2026dus-1-donem-tercih-kilavuzu-ve-tablolar" },
+      "sonuc": { "tarih": "2026-06-22", "duyuru": "https://osym.gov.tr/2026dus-1-donem-yerlestirme-sonuclari-aciklandi" },
+      "ekTercih": { "tarih": "2026-07-24", "duyuru": "https://osym.gov.tr/2026-dus-1-donem-ek-tercih-kilavuzu-ve-tablolar" },
+      "ekKontenjan": { "tarih": "2026-07-24", "duyuru": "https://osym.gov.tr/2026-dus-1-donem-ek-tercih-kilavuzu-ve-tablolar" },
+      "ekSonuc": { "tarih": "2026-08-05", "duyuru": "https://osym.gov.tr/2026-dus-1-donem-ek-yerlestirme-sonuclari-aciklandi" }
+    },
+    "2025-2": {
+      "sonuc": { "tarih": "2025-11-27", "duyuru": "https://osym.gov.tr/2025dus-2-donem-yerlestirme-sonuclari-aciklandi" },
+      "ekSonuc": { "tarih": "2026-01-07", "duyuru": "https://osym.gov.tr/2025dus-2-donem-ek-yerlestirme-sonuclari-aciklandi" }
+    },
+    "2025-1": {
+      "sonuc": { "tarih": null, "not": "2025 duyuruları bu turda okunmadı" }
+    }
+  }
+}

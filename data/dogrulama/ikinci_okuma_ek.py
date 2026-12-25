@@ -67,10 +67,10 @@ def kontenjan():
                 if w['top'] > 85: L("  tablo disi", pi, round(w['top'], 1), round(w['x0'], 1), w['text'])
     return out
 
-def sonuc():
+def sonuc(DONEM, dosya):
     out = []
     fl = lambda s: float(s.replace(",", "."))
-    with pdfplumber.open(RAW / "dus2026_1_ek_en_kucuk_buyuk.pdf") as pdf:
+    with pdfplumber.open(RAW / dosya) as pdf:
         L("sonuc sayfa", len(pdf.pages))
         for pi, page in enumerate(pdf.pages):
             xs, ys, rows, disari = izgara(page)
@@ -119,7 +119,9 @@ def notlar():
     if onceki: L("  ilk etiketten once sag sutun", onceki)
     return res
 
-P, S, N = kontenjan(), sonuc(), notlar()
+# 2025/2 ek yerleştirmede yalnız sonuç belgesi var (Yenileme 21)
+P, N = kontenjan(), notlar()
+S = sonuc("2026-1", "dus2026_1_ek_en_kucuk_buyuk.pdf") + sonuc("2025-2", "dus2025_2_ek_en_kucuk_buyuk.pdf")
 L("ekProgramlar", len(P), "ekSonuclar", len(S), "ekNotlar", sorted(N, key=int))
 json.dump({"ekProgramlar": P, "ekSonuclar": S, "ekNotlar": {DONEM: N}},
           open(B / "ikinci_okuma_ek.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)

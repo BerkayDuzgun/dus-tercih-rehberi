@@ -12,7 +12,7 @@ export const metadata = pageMeta(
 export default function Sayfa() {
   return (
     <main>
-      <SayfaBandi etiket="Rehber" baslik="DUS rehberi" aciklama="Her yazı ÖSYM kılavuzundaki ilgili maddeyi ve belgenin bağlantısını gösterir." />
+      <SayfaBandi genislik="max-w-3xl" etiket="Rehber" baslik="DUS rehberi" aciklama="Her yazı ÖSYM kılavuzundaki ilgili maddeyi ve belgenin bağlantısını gösterir." />
       <ul className="mx-auto grid max-w-3xl gap-4 px-4 py-8">
         {REHBER.map((r) => (
           <li key={r.slug}>

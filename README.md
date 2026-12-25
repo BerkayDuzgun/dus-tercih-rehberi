@@ -5,7 +5,7 @@ Yayın adresi: https://disuzmanyolu.com
 
 Mobil öncelikli, tamamen statik bir Next.js sitesidir (Next 16 App Router, statik dışa aktarım, React 19, Tailwind 4, TypeScript strict). Cloudflare Pages'te yayımlanır.
 
-## Durum: Yenileme 20 (başlık denetimi, iç bağlantılar, yazdırılabilir ve paylaşılabilir liste)
+## Durum: Yenileme 21 (veri tazeliği, klavye ve ekran okuyucu, JS'siz görünüm)
 
 | Faz | İçerik | Durum |
 |---|---|---|
@@ -16,6 +16,7 @@ Mobil öncelikli, tamamen statik bir Next.js sitesidir (Next 16 App Router, stat
 | Y18 | 2026/1 ek yerleştirme verisi (ayrı satır), tercih listesi uyarıları (`src/lib/uyari.ts`), dal sayfalarında dört dönem özeti, 3 yeni rehber yazısı, SSS | tamam |
 | Y19 | 2027-DUS takvimi tek veri dosyasından (`src/veri/takvim.json`, ham ÖSYM sayfasına karşı birim testli), takvim yazısında JSON-LD `Event` (ad, tarih, ÖSYM); `tests/jsonld.test.ts` derleme çıktısındaki bütün JSON-LD'yi denetler (geçerli JSON, `@context`, BreadcrumbList sırası ve canonical, site içi adresler, `aggregateRating`/`review` yok, FAQPage metni sayfada aynen var) | tamam |
 | Y20 | `tests/e2e/baslik.mjs` (320–1280 px, iki tema: menü öğesi tek satır, ≥44 px, logo kesilmez, taşma yok); program sayfasında veriden "İlgili sayfalar" (`src/lib/ilgili.ts`: aynı kurum, aynı ilde aynı dal, başka illerde en küçük puanı yakın aynı dal; en çok 8, belirlenimci, birim testli); paylaşım bağlantısı 6 karakterlik kısa kodlarla `?k=` (`src/lib/paylasim.ts`, eski `?l=` okunur), kâğıtta site adı, tarih, kaynak ve "kesin değil" notu, koyu temada da açık kâğıt (`tests/e2e/yazdir.mjs`); takvimde haftanın günü; ana sayfada program sayılarının açıklaması | tamam |
+| Y21 | Her veri kümesinin altında "Kaynak belge: …, yayım tarihi: …" (`src/veri/yayim.json`: ÖSYM DUS duyuru tarihleri, bilinmeyen `null` → "—"; `src/components/KaynakNotu.tsx`); 2025/2 ek yerleştirme en küçük/en büyük puanları (ek-tercih yazısında ayrı tablo, ikinci okumayla 0 fark); klavye akışı ara → süz → ayrıntı → listeye ekle → sırala → yazdır (`tests/e2e/klavye.mjs`: odak halkası, tuzak yok, aria-live sayı); JavaScript kapalıyken bütün sayfa türleri başlık, tablo ve kaynak notunu gösterir, araçlarda "JavaScript gerektirir" notu (`tests/e2e/jssiz.mjs`); masaüstü düzen düzeltmeleri (sayfa bandı genişliği, satır uzunluğu, tablo üzerine gelme) | tamam |
 
 `src/lib/site.ts` içindeki `VERI_HAZIR` artık `true`: site dizinlenebilir. `false` yapılırsa bütün sayfalar `noindex` olur.
 
@@ -44,6 +45,8 @@ npm run dev          # geliştirme sunucusu
 npm run typecheck    # tsc --noEmit
 npm test             # node:test birim testleri (tests/*.test.ts); jsonld.test.ts için önce npm run build (out/ yoksa atlanır)
 npm run test:baslik   # başlık/menü/alt bilgi: 320–1280 px, iki tema; tek satır, ≥44 px, logo kesilmez, taşma yok (önce build; Edge + playwright-core, PLAYWRIGHT_MODULLER)
+node tests/e2e/klavye.mjs  # yalnız klavyeyle tam akış; odak halkası, odak tuzağı yok, sıralama düğmeleri adlı, sonuç sayısı aria-live (önce build)
+node tests/e2e/jssiz.mjs   # JavaScript kapalı: her sayfa türünde başlık, tablo/liste, kaynak notu; araçlarda not; "yükleniyor" kalmaz (360/1280, iki tema)
 npm run build        # out/ statik çıktı + postbuild (ads.txt, assetlinks.json koşullu)
 ```
 

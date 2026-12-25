@@ -73,6 +73,8 @@
   .tablo td { @apply px-3 py-2.5 align-top; }
   .tablo tbody th { @apply py-2.5 text-[15px] text-murekkep; }
   .tablo tbody tr { @apply border-b border-cizgi last:border-0; }
+  /* Masaüstünde fareyle satır izlenir (dokunmatikte hover yok) */
+  @media (hover: hover) { .tablo tbody tr:hover { @apply bg-marka-acik/40; } }
   .tablo a { @apply font-semibold text-gul underline decoration-cizgi-koyu underline-offset-4 hover:decoration-gul; }
   .tablo small { @apply ml-1 font-sans text-[13px] text-soluk; }
   .tablo .ek { @apply ml-0 block text-[14px]; }

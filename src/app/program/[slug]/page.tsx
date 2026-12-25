@@ -9,7 +9,7 @@ import { Fragment } from "react";
 import { DONEMLER, DONEM_AD, TUR_AD, dalBul, puanTuruDal, puanYaz, slugla } from "@/lib/dus";
 import { metaAciklama, metaBaslik, programAdi } from "@/lib/meta";
 import { pageMeta } from "@/lib/site";
-import { DAL_SAYFALARI, IL_SAYFALARI, PROGRAM, PROGRAMLAR, belge, ince, kontenjanSayi, sonSonuc, type Program } from "@/lib/veri";
+import { DAL_SAYFALARI, IL_SAYFALARI, PROGRAM, PROGRAMLAR, belge, ince, kontenjanSayi, sonSonuc, yayimTarihi, yayimYaz, type Program } from "@/lib/veri";
 import { ilgiliProgramlar, type IlgiliAday } from "@/lib/ilgili";
 
 export const dynamicParams = false;
@@ -61,7 +61,7 @@ export default async function Sayfa({ params }: { params: Promise<{ slug: string
   return (
     <main>
       <Ld veri={kirinti([["Ana sayfa", "/"], ...(dalSayfa ? [[dal.ad, `/dal/${dal.slug}/`] as [string, string]] : []), [programAdi(p), `/program/${p.slug}/`]])} />
-      <SayfaBandi etiket={`${dal.ad} · ${p.il}`} baslik={programAdi(p)}>
+      <SayfaBandi genislik="max-w-3xl" etiket={`${dal.ad} · ${p.il}`} baslik={programAdi(p)}>
         <div className="mt-4 flex flex-wrap gap-2 text-[14px] font-bold">
           <span className="rounded-full bg-yuzey px-3 py-1">{tur} puanıyla yerleştirme</span>
           <span className="rounded-full bg-yuzey px-3 py-1">{p.tur === "uni" ? (p.yabanci ? "Yabancı uyruklu kontenjanı" : "Genel kontenjan") : TUR_AD[p.tur]}</span>
@@ -172,7 +172,7 @@ export default async function Sayfa({ params }: { params: Promise<{ slug: string
           <ul className="mt-3 space-y-1.5 text-[15px]">
             {kaynaklar.map(({ d, rol, b, sayfa }) => (
               <li key={`${d}-${rol}`}>
-                <a href={`${b.adres}#page=${sayfa}`} className={bag} rel="noopener">{`ÖSYM ${DONEM_AD[d]} ${KAYNAK_AD[rol]}`}</a>, sayfa {sayfa}
+                <a href={`${b.adres}#page=${sayfa}`} className={bag} rel="noopener">{`ÖSYM ${DONEM_AD[d]} ${KAYNAK_AD[rol]}`}</a>, sayfa {sayfa}; yayım tarihi: {yayimYaz(yayimTarihi(d, rol))}
               </li>
             ))}
           </ul>
